@@ -4,8 +4,23 @@ metadata:
   name: traefik-health
   namespace: promoter-system
 spec:
+  key: traefik-health
   promotionStrategyRef:
     name: traefik
   applicationSelector:
     matchLabels:
       app-name: traefik
+
+---
+apiVersion: promoter.argoproj.io/v1alpha1
+kind: ArgoCDCommitStatus
+metadata:
+  name: wren-health
+  namespace: promoter-system
+spec:
+  key: wren-health
+  promotionStrategyRef:
+    name: wren
+  applicationSelector:
+    matchLabels:
+      app-name: wren

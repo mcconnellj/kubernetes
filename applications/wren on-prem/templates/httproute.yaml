@@ -13,6 +13,7 @@ spec:
   hostnames:
     - {{ .Values.gateway.hostname | quote }}
   rules:
+    # The UI, /api/* and the WebSocket audio proxy (/ws) all live on wren-web.
     - backendRefs:
         - name: wren-web
           port: {{ .Values.web.port }}

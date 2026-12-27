@@ -1,0 +1,119 @@
+/* Integrated live-voice control for the Wren page (parallel setup, port 8788).
+   Namespaced with .voice-* / .composer__voice so nothing else is affected.
+   The voice client script drives these ids: #toggle, #pill, #stateText,
+   #btnIcon, #btnLabel, #btnHint, #agentMeta, #transportMeta, #message,
+   #audioSelect. The ones not meant to be seen are hidden with .vh. */
+
+.vh {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- the single live-voice control, in the composer tools row. It reads as
+   its action — the word "Listen" / "Listening" — rather than a mic glyph, so
+   it sizes to the label instead of a fixed circle. --- */
+.composer__voice {
+  position: relative;
+  flex: 0 0 auto;
+  height: 36px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.composer__voice:hover { background: var(--surface-hover); color: var(--text-primary); }
+.composer__voice.listening { background: rgba(34, 197, 94, 0.16); color: #22c55e; }
+.composer__voice:disabled { opacity: 0.6; cursor: progress; }
+
+/* --- status strip: kept in the DOM for the voice client's ids, but never
+   shown — nothing may sit below the text box. --- */
+.voice-status {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  max-width: var(--content-max);
+  margin: 8px auto 0;
+  padding: 0 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.voice-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-hover);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.voice-pill.on { color: #22c55e; border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.10); }
+.voice-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-tertiary); flex: 0 0 auto; }
+.voice-pill.on .voice-dot { background: #22c55e; }
+.voice-pill.busy .voice-dot { background: #eab308; }
+.voice-pill.speaking .voice-dot { animation: voicePulse 0.9s ease-in-out infinite; }
+@keyframes voicePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.6); opacity: 0.5; }
+}
+
+.voice-message { color: var(--text-tertiary); }
+.voice-message.error { color: #ef4444; }
+
+/* --- tucked-away device picker (only visible with the status strip) --- */
+.voice-devices { position: relative; margin-left: auto; }
+.voice-devices > summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--text-tertiary);
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+.voice-devices > summary::-webkit-details-marker { display: none; }
+.voice-devices > summary:hover { color: var(--text-primary); background: var(--surface-hover); }
+.voice-devices__pop {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  width: min(280px, 80vw);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--composer-bg);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+}
+.voice-devices__pop label { font-size: 11px; color: var(--text-tertiary); }
+.voice-devices__pop select {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--main-bg);
+  color: var(--text-primary);
+  font: inherit;
+}
+.voice-devices__pop .device-note { font-size: 11px; color: var(--text-tertiary); line-height: 1.4; }
+
+/* keep the hidden audio element out of layout */
+#remoteAudio { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wren-config
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "wren.labels" . | nindent 4 }}
+data:
+  # Voice-integrated Wren UI + control_server.py daemon. Kept in a ConfigMap so
+  # the page and server can change without rebuilding the image.
+  index.html: |
+{{ .Files.Get "files/index.html" | indent 4 }}
+  styles.css: |
+{{ .Files.Get "files/styles.css" | indent 4 }}
+  blocks.css: |
+{{ .Files.Get "files/blocks.css" | indent 4 }}
+  voice-panel.css: |
+{{ .Files.Get "files/voice-panel.css" | indent 4 }}
+  control_server.py: |
+{{ .Files.Get "src/control_server.py" | indent 4 }}

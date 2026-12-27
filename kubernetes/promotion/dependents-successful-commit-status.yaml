@@ -7,3 +7,14 @@ spec:
   key: dependents-successful
   promotionStrategyRef:
     name: traefik
+
+---
+apiVersion: promoter.argoproj.io/v1alpha1
+kind: DependentsSuccessfulCommitStatus
+metadata:
+  name: wren
+  namespace: promoter-system
+spec:
+  key: dependents-successful
+  promotionStrategyRef:
+    name: wren

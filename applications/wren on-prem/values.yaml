@@ -1,29 +1,46 @@
-# Authoring values for the Wren chat web application.
+# Authoring values for the Wren voice-integrated chat application.
 #
-# Wren is a static browser UI (index.html + styles.css) served by nginx from a
-# ConfigMap. There is no backend: the cluster half is only the web server and
-# its route through the shared Gateway. `enabled` lives in config.json; this
-# file only describes the in-cluster resources.
+# Wren is served by control_server.py (aiohttp) from a ConfigMap: it serves the
+# static UI, exposes /api/status, /api/toggle, /api/refresh, /healthz, and
+# proxies /api/offer and /ws to the voice agent that stays on the Mac host.
+# `enabled` lives in config.json; this file only describes the in-cluster
+# resources.
 
 namespace: wren
 
-# nginx-unprivileged serves the static files on 8080 as a non-root user, which
-# keeps the pod compatible with the hardened securityContext below.
+# Image carrying Python + aiohttp (see container/Dockerfile). The UI assets and
+# control_server.py are mounted from the wren-config ConfigMap, so rebuild/push
+# only when the base runtime or dependencies change.
 image:
-  repository: nginx/nginx-unprivileged
-  tag: "1.30.9-alpine"
+  repository: ghcr.io/global-cloudwork/wren-platform
+  tag: "0.2.0"
   pullPolicy: IfNotPresent
 
 web:
   replicas: 1
-  port: 8080
+  port: 8787
   resources:
     requests:
-      cpu: 10m
-      memory: 32Mi
-    limits:
-      cpu: 250m
+      cpu: 50m
       memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# The host voice agent (voice_agent.py) listens on the Mac at *:8765. From a pod
+# inside the Colima RKE2 VM the Mac host is the VM gateway, 192.168.5.2 by
+# default. Change these if the VM network or agent port differs.
+hostAudio:
+  host: 192.168.5.2
+  port: 8765
+
+# Optional host OpenCode service. With VOICE_AGENT_CONTROL=disabled the refresh
+# endpoint is a no-op in the pod, so these are placeholders for a future
+# in-cluster OpenCode path rather than active dependencies.
+opencode:
+  url: "http://192.168.5.2:49374"
+  directory: "/workspace"
+  model: ""
 
 # Expose the UI through the shared Gateway (kubernetes/gateway/gateway.yaml).
 gateway:

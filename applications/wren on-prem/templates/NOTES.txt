@@ -1,8 +1,12 @@
 {{- if not .Values.image.repository -}}
 {{- fail "values.image.repository must be set" -}}
 {{- end -}}
-Wren chat UI {{ .Chart.Version }} rendered for namespace {{ .Values.namespace }}.
+Wren voice-integrated UI {{ .Chart.Version }} rendered for namespace {{ .Values.namespace }}.
 
-Static browser UI served by nginx on port {{ .Values.web.port }} from the
+control_server.py serves the UI and API on port {{ .Values.web.port }} from the
 wren-config ConfigMap, exposed at {{ .Values.gateway.hostname }} through the
 shared Gateway ({{ .Values.gateway.gatewayNamespace }}/{{ .Values.gateway.gatewayName }}).
+It proxies /api/offer and /ws to the host voice agent at
+{{ .Values.hostAudio.host }}:{{ .Values.hostAudio.port }}.
+VOICE_AGENT_CONTROL=disabled: launchctl/osascript controls are host-only, so
+/api/status is synthetic and /api/toggle and /api/refresh are no-ops in the pod.

@@ -1,0 +1,261 @@
+/* ============================================================
+   Wren — block renderer (plain CSS)
+   Styles the block-based message renderer: headings, paragraphs,
+   body, quotes, lists, code, LaTeX and Mermaid blocks. Each block
+   is a sibling; none are nested. Reuses the design tokens from
+   styles.css; light overrides key off html[data-theme="light"].
+   ============================================================ */
+
+/* ---------- Headings ---------- */
+.msg__content h1,
+.msg__content h2,
+.msg__content h3,
+.msg__content h4 {
+  margin: 20px 0 8px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+.msg__content h1 { font-size: 24px; }
+.msg__content h2 { font-size: 20px; }
+.msg__content h3 { font-size: 17px; }
+.msg__content h4 { font-size: 15px; }
+
+.msg__content h1:first-child,
+.msg__content h2:first-child,
+.msg__content h3:first-child,
+.msg__content h4:first-child { margin-top: 0; }
+
+/* ---------- Paragraphs + body ---------- */
+.msg__content p,
+.msg__content .block--body {
+  margin: 0 0 12px;
+  color: var(--text-primary);
+}
+.msg__content p:last-child,
+.msg__content .block--body:last-child { margin-bottom: 0; }
+
+/* ---------- Quote ---------- */
+.msg__content blockquote {
+  margin: 0 0 12px;
+  padding: 2px 0 2px 14px;
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-secondary);
+}
+
+/* ---------- Lists ---------- */
+.msg__content ul.block--list {
+  margin: 0 0 12px;
+  padding-left: 24px;
+}
+.msg__content ul.block--list li { margin: 4px 0; }
+
+/* ---------- Code ---------- */
+.msg__content pre.block--code {
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  background: #0d0d0d;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+}
+.msg__content pre.block--code code {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+/* ---------- LaTeX (KaTeX) ---------- */
+.msg__content .block--latex {
+  margin: 0 0 12px;
+  padding: 4px 0;
+  text-align: center;
+  overflow-x: auto;
+}
+
+/* Auto-wrapped display math renders as an aligned environment: the lines are
+   stacked, so the block must not force a single nowrap line. Let the content
+   shrink to the container and wrap rather than overflow. */
+.msg__content .block--latex .katex-display { margin: 0; }
+.msg__content .block--latex .katex-display > .katex {
+  white-space: normal;
+  max-width: 100%;
+}
+
+/* ---------- Mermaid ---------- */
+.msg__content .block--mermaid {
+  margin: 0 0 12px;
+  text-align: center;
+  overflow-x: auto;
+}
+.msg__content .block--mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---------- Kind-oriented blocks ----------
+   A block carrying a `sort` (and optional `op`) is wrapped in .sorted.
+   Each colour role is a KIND: the primary accent is the block's sort kind
+   (the rail's base, the tag's sort text) and, when it has an op, the
+   secondary accent is the operation kind (the rail's top, the tag's op
+   text). The accent variables are set inline per block; the default is
+   neutral. */
+.sorted {
+  --sort-accent: #9aa0a6;
+  --sort-accent-soft: rgba(154, 160, 166, 0.14);
+  --sort-accent-line: rgba(154, 160, 166, 0.34);
+  --op-accent: var(--sort-accent);
+  --op-accent-soft: var(--sort-accent-soft);
+  --op-accent-line: var(--sort-accent-line);
+  position: relative;
+  margin: 0 0 12px;
+  padding-left: 12px;
+}
+
+/* The rail: the sort kind's colour, with the operation kind's colour
+   leaking in at the top when the block carries an op. Without an op the
+   two ends match, so the rail reads as one solid colour. */
+.sorted::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(var(--op-accent-line), var(--sort-accent-line));
+}
+
+.sorted__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--sort-accent);
+  background: var(--sort-accent-soft);
+  border: 1px solid var(--sort-accent-line);
+}
+.sorted__sort {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.sorted__op { color: var(--op-accent); opacity: 0.9; }
+.sorted__op::before { content: "·"; margin-right: 6px; opacity: 0.6; color: var(--text-tertiary); }
+
+.sorted__content > :first-child { margin-top: 0; }
+.sorted__content > :last-child { margin-bottom: 0; }
+
+/* ---------- Thread legend (global colour) ----------
+   The local accents aggregate into one global view: a sticky legend at the
+   top of the thread. One colour per KIND present — a chip per sort, in the
+   Sort colour, and a chip per operation, in the Operation colour — with its
+   count, and a weighted bar whose segments reuse the same kind colours. The
+   legend tints itself with the dominant kind, so the thread reads as its
+   most-used colour. The same colour therefore means a kind locally (a
+   block's rail) and globally (its share of the thread). */
+.legend {
+  --legend-tint: transparent;
+  --legend-line: var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: 0 0 18px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--legend-line);
+  border-radius: var(--radius-md);
+  background-color: var(--main-bg);
+  background-image: linear-gradient(var(--legend-tint), var(--legend-tint));
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+}
+
+.legend__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.legend__title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.legend__meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+/* Sorts and operations are both first-class, so the legend lists each: a
+   sub-label, that role's chips, and its weighted bar. */
+.legend__sub {
+  margin: 10px 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.legend__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.legend__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--chip-accent);
+  background: var(--chip-soft);
+  border: 1px solid var(--chip-line);
+}
+.legend__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--chip-accent);
+}
+.legend__sort { text-transform: uppercase; letter-spacing: 0.05em; }
+.legend__count { opacity: 0.7; }
+
+.legend__bar {
+  display: flex;
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-hover);
+}
+.legend__seg { height: 100%; background: var(--seg-accent); }
+
+/* ---------- Composer word buttons ----------
+   The composer controls read as their action rather than an ambiguous glyph:
+   the plus is "Attach", the arrow is "Submit" — and "Stop" while a turn runs.
+   They size to the label instead of a fixed 36px circle. blocks.css loads
+   after styles.css, so these override the icon-button defaults. */
+.composer__attach,
+.composer__send {
+  width: auto;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.composer__send.is-running { background: var(--surface-active); color: var(--text-primary); }
+
+/* ---------- Light theme ---------- */
+html[data-theme="light"] .msg__content pre.block--code { background: #f4f4f4; }

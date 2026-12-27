@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#212121" />
+  <title>Wren</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="blocks.css" />
+  <link rel="stylesheet" href="voice-panel.css" />
+
+  <!-- KaTeX (math) — pinned CDN. SRI sha256 must be base64 (not hex), or the
+       browser blocks the resource. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.css" integrity="sha256-nJtZ6SRJAWh4dQUZox1rvUjgilnuAKdlGSQT/E0zp2s=" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.js" integrity="sha256-YtfZkoy6WYAjOwMeLFQLRO4x0tyYvYVUF3Pqm/fFVVQ=" crossorigin="anonymous"></script>
+
+  <!-- Mermaid (diagrams) — pinned CDN, SRI sha256 (base64) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.min.js" integrity="sha256-v4VTMtkJyKXsmUwXPgEhEN6gCf8fxdVizXNqdtSXG8U=" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- ===================== SIDEBAR ===================== -->
+    <aside class="sidebar" id="sidebar" aria-label="Chat history">
+      <div class="sidebar__inner">
+
+        <!-- Top row: brand + collapse -->
+        <div class="sidebar__top">
+          <button class="icon-btn sidebar__close" id="sidebarClose" aria-label="Close sidebar">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <a class="sidebar__brand" href="#" aria-label="Wren">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 13c4.5 0 7-2.6 8.3-5.2C13.3 5.9 15 4.8 17 4.8c2.9 0 5.2 2.3 5.2 5.2 0 3.6-2.9 6.5-6.5 6.5H7.3C5.5 16.5 4 15 4 13Z" />
+                <circle cx="17" cy="8.6" r="0.9" fill="currentColor" stroke="none" />
+                <path d="M8.5 13.5c2 .5 4.2.3 6-.8" />
+              </svg>
+            </span>
+            <span class="brand-name">Wren</span>
+          </a>
+        </div>
+
+        <!-- New chat + search -->
+        <div class="sidebar__actions">
+          <button class="new-chat" id="newChat">
+            <span class="new-chat__icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+            </span>
+            <span class="new-chat__label">New chat</span>
+            <span class="new-chat__kbd">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        <!-- Chat history list -->
+        <nav class="sidebar__scroll" aria-label="Chats">
+          <div class="history__group">
+            <div class="history__heading">Today</div>
+            <ul class="history">
+              <li class="history__item is-active"><a href="#" class="history__link">Rework the agent UI (Wren)</a></li>
+              <li class="history__item"><a href="#" class="history__link">Populate thread from voice log</a></li>
+              <li class="history__item"><a href="#" class="history__link">Blank HTML + CSS slate</a></li>
+            </ul>
+          </div>
+          <div class="history__group">
+            <div class="history__heading">Yesterday</div>
+            <ul class="history">
+              <li class="history__item"><a href="#" class="history__link">Native voice fix — plan only</a></li>
+              <li class="history__item"><a href="#" class="history__link">Pipecat vs LiveKit notes</a></li>
+              <li class="history__item"><a href="#" class="history__link">Wipe the page to a fresh slate</a></li>
+            </ul>
+          </div>
+          <div class="history__group">
+            <div class="history__heading">Previous 7 days</div>
+            <ul class="history">
+              <li class="history__item"><a href="#" class="history__link">Sidebar drawer at 768px</a></li>
+              <li class="history__item"><a href="#" class="history__link">Composer + responsive layout</a></li>
+              <li class="history__item"><a href="#" class="history__link">Local static server on 8080</a></li>
+              <li class="history__item"><a href="#" class="history__link">Open in Safari, side by side</a></li>
+            </ul>
+          </div>
+        </nav>
+
+        <!-- Bottom: account -->
+        <div class="sidebar__bottom">
+          <button class="account">
+            <span class="account__avatar">J</span>
+            <span class="account__text">
+              <span class="account__name">Josh</span>
+              <span class="account__plan">Local agent</span>
+            </span>
+            <span class="account__icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Scrim shown when drawer is open on mobile -->
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- ===================== MAIN ===================== -->
+    <main class="main">
+
+      <!-- Mobile / top header bar -->
+      <header class="topbar">
+        <button class="icon-btn topbar__menu" id="menuBtn" aria-label="Open sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <div class="topbar__title">
+          <span class="model-pill">
+            Wren
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </div>
+        <button class="icon-btn topbar__new" id="topbarNew" aria-label="New chat">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Message thread -->
+      <div class="thread" id="thread">
+        <div class="thread__inner" id="threadInner"></div>
+      </div>
+
+      <!-- Composer -->
+      <div class="composer-wrap">
+        <form class="composer" id="composer" autocomplete="off">
+          <div class="composer__field">
+            <button type="button" class="composer__attach" aria-label="Attach a file">Attach</button>
+            <textarea id="input" class="composer__input" rows="1" placeholder="Ask Wren anything" aria-label="Message Wren"></textarea>
+            <div class="composer__tools">
+              <button type="button" class="icon-btn icon-btn--sm" aria-label="Search">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </button>
+              <button type="button" class="composer__voice" id="toggle" aria-pressed="false" aria-label="Listen">
+                <span id="btnIcon" class="vh">🎙️</span>
+                <span id="btnLabel">Listen</span>
+                <span id="btnHint" class="vh"></span>
+              </button>
+              <button type="submit" class="composer__send" id="sendBtn" aria-label="Submit message">Submit</button>
+            </div>
+          </div>
+        </form>
+        <div class="voice-status" id="voiceStatus">
+          <span class="voice-pill" id="pill" role="status" aria-live="polite">
+            <span class="voice-dot" aria-hidden="true"></span>
+            <span id="stateText">Live voice</span>
+          </span>
+          <span id="agentMeta" class="vh"></span>
+          <span id="transportMeta" class="vh"></span>
+          <span id="message" class="voice-message" aria-live="polite"></span>
+          <details class="voice-devices" id="devicePanel">
+            <summary>Device</summary>
+            <div class="voice-devices__pop">
+              <label for="audioSelect">Microphone &amp; speaker route</label>
+              <select id="audioSelect">
+                <option value="">Auto — Bluetooth, otherwise loudspeaker</option>
+              </select>
+              <div class="device-note" id="deviceNote">Auto uses a connected Bluetooth headset when present, otherwise the loudspeaker. Pick a device to override it.</div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // ============================================================
+    // Block-based message renderer (plain JS, no framework/build).
+    // A message is a list of SIBLING blocks (never nested). Each block
+    // is a plain object; trusted `html` wins over `text`.
+    //   { type: "h1"|"h2"|"h3"|"h4", text|html }
+    //   { type: "p", text|html }
+    //   { type: "body", text|html }    -> <div class="block--body">
+    //   { type: "quote", text|html }   -> <blockquote>
+    //   { type: "list", items: [...] } -> <ul class="block--list"> with <li>
+    //   { type: "code", text, lang? }  -> <pre class="block--code"><code>...</code></pre>
+    //   { type: "latex", text, display?: true, lines?: [...] } -> <div class="block block--latex">
+    //     `lines` renders hand-authored multi-line math (joined with \\ in aligned)
+    //   { type: "mermaid", text }      -> <div class="block block--mermaid">
+    //
+    // Any block may also carry a SORT and an OPERATION, which give it a
+    // visual perspective (a tag, an accent rail, an indent):
+    //   { type: "p", text: "...", sort: "File", op: "read" }
+    // Both are optional and backward-compatible; a block without them
+    // renders exactly as before. A block may carry an operation alone
+    // ({ op: "render" }), which makes it an operation-oriented piece.
+    // ============================================================
+
+    // Set a block's content: trusted `html` via innerHTML, else `text`.
+    function setBlockContent(el, block) {
+      if (block && block.html != null) el.innerHTML = block.html;
+      else el.textContent = block && block.text != null ? block.text : "";
+    }
+
+    // One switch over block.type. The HTML cases just pick the tag; the
+    // `latex` and `mermaid` cases are the render cases (no matching tag).
+    function renderBlockElement(block) {
+      var el, i, item, li, code, items;
+      switch (block.type) {
+        case "h1":
+        case "h2":
+        case "h3":
+        case "h4":
+          el = document.createElement(block.type);
+          setBlockContent(el, block);
+          break;
+        case "p":
+          el = document.createElement("p");
+          setBlockContent(el, block);
+          break;
+        case "body":
+          el = document.createElement("div");
+          el.className = "block--body";
+          setBlockContent(el, block);
+          break;
+        case "quote":
+          el = document.createElement("blockquote");
+          setBlockContent(el, block);
+          break;
+        case "list":
+          el = document.createElement("ul");
+          el.className = "block--list";
+          items = block.items || [];
+          for (i = 0; i < items.length; i++) {
+            item = items[i];
+            li = document.createElement("li");
+            if (item && typeof item === "object") setBlockContent(li, item);
+            else li.textContent = item != null ? String(item) : "";
+            el.appendChild(li);
+          }
+          break;
+        case "code":
+          el = document.createElement("pre");
+          el.className = "block--code";
+          code = document.createElement("code");
+          if (block.lang) code.className = "language-" + block.lang;
+          code.textContent = block.text != null ? block.text : "";
+          el.appendChild(code);
+          break;
+        case "latex":
+          el = document.createElement("div");
+          el.className = "block block--latex";
+          el.textContent = block.text != null ? block.text : "";
+          el.setAttribute("data-tex", block.text != null ? block.text : "");
+          el.setAttribute("data-display", block.display ? "true" : "false");
+          // Hand-authored multi-line math: keep the lines for the render step.
+          if (block.lines && block.lines.length) {
+            el.setAttribute("data-lines", JSON.stringify(block.lines));
+          }
+          break;
+        case "mermaid":
+          el = document.createElement("div");
+          el.className = "block block--mermaid";
+          el.textContent = block.text != null ? block.text : "";
+          break;
+        default:
+          el = document.createElement("p");
+          setBlockContent(el, block);
+      }
+      return el;
+    }
+
+    // ---- Kind palette ----------------------------------------------------
+    // Colour is paired to the KIND, not to the individual sort or verb. The
+    // algebra A = (S, Ω, …) is many-sorted: its kinds are the sorts, the
+    // operations, the laws, the symmetries, and so on. The palette is ordered
+    // so the first kind takes the first colour, the second kind the second,
+    // and adding a kind adds a colour. A block that carries a kind is drawn
+    // in that kind's colour; the legend shows one colour per kind present.
+    // The hexes are the page's existing muted palette, reordered.
+    var KINDS = ["Sort", "Operation", "Law", "Symmetry"];
+    var KIND_ACCENT = [
+      "#d9a441", // 1 Sort      — amber
+      "#6cc27a", // 2 Operation — green
+      "#5bb8c9", // 3 Law       — cyan
+      "#a78bfa", // 4 Symmetry  — violet
+      "#d97070", // 5           — red
+      "#6aa6e0", // 6           — blue
+      "#d98bc0", // 7           — pink
+      "#5fc9a8", // 8           — teal
+      "#e0995a", // 9           — orange
+      "#8f9bf0", // 10          — indigo
+      "#b6c95a", // 11          — lime
+      "#e08a8a"  // 12          — salmon
+    ];
+    var KIND_ACCENT_DEFAULT = "#9aa0a6";
+
+    // The colour of a kind, by its position in KINDS. A kind not listed (or
+    // one past the end of the palette) falls back to the neutral accent.
+    function kindAccent(kind) {
+      var i = KINDS.indexOf(kind);
+      return (i >= 0 && i < KIND_ACCENT.length) ? KIND_ACCENT[i] : KIND_ACCENT_DEFAULT;
+    }
+
+    // Which kind a block carries, by the field it set. A `sort` is of kind
+    // Sort, an `op` of kind Operation; a future `law` field would be kind Law,
+    // and so on. This is the only place a block's field maps to a kind.
+    var FIELD_KIND = { sort: "Sort", op: "Operation", law: "Law", symmetry: "Symmetry" };
+
+    // "#d9a441" + 0.14 -> "rgba(217, 164, 65, 0.14)"
+    function hexToRgba(hex, a) {
+      var h = hex.replace("#", "");
+      var r = parseInt(h.slice(0, 2), 16);
+      var g = parseInt(h.slice(2, 4), 16);
+      var b = parseInt(h.slice(4, 6), 16);
+      return "rgba(" + r + ", " + g + ", " + b + ", " + a + ")";
+    }
+
+    // Wrap a rendered element in its visual perspective: an accent rail, a
+    // small sort/op tag, and a slight indent. Each colour role is a KIND: a
+    // block with a sort carries the Sort colour, a block with an op the
+    // Operation colour, so a block with both carries two kinds' colours — a
+    // primary (the sort) and a secondary (the op). A block with only an
+    // operation is oriented around the operation, so its kind's colour becomes
+    // the primary accent and the op is the tag's label.
+    function orientBlock(el, block) {
+      var hasSort = !!block.sort;
+      var hasOp = !!block.op;
+      var sortAccent = hasSort ? kindAccent(FIELD_KIND.sort) : null;
+      var opAccent = hasOp ? kindAccent(FIELD_KIND.op) : null;
+      var primary = sortAccent || opAccent || KIND_ACCENT_DEFAULT;
+
+      var wrap = document.createElement("div");
+      wrap.className = "sorted";
+      if (hasSort) wrap.setAttribute("data-sort", block.sort);
+      if (hasOp) wrap.setAttribute("data-op", block.op);
+      wrap.style.setProperty("--sort-accent", primary);
+      wrap.style.setProperty("--sort-accent-soft", hexToRgba(primary, 0.14));
+      wrap.style.setProperty("--sort-accent-line", hexToRgba(primary, 0.34));
+      if (hasSort && hasOp) {
+        wrap.style.setProperty("--op-accent", opAccent);
+        wrap.style.setProperty("--op-accent-soft", hexToRgba(opAccent, 0.14));
+        wrap.style.setProperty("--op-accent-line", hexToRgba(opAccent, 0.34));
+      }
+
+      var tag = document.createElement("span");
+      tag.className = "sorted__tag";
+      var sortEl = document.createElement("span");
+      sortEl.className = "sorted__sort";
+      sortEl.textContent = hasSort ? block.sort : block.op;
+      tag.appendChild(sortEl);
+      if (hasSort && hasOp) {
+        var opEl = document.createElement("span");
+        opEl.className = "sorted__op";
+        opEl.textContent = block.op;
+        tag.appendChild(opEl);
+      }
+
+      var content = document.createElement("div");
+      content.className = "sorted__content";
+      content.appendChild(el);
+
+      wrap.appendChild(tag);
+      wrap.appendChild(content);
+      return wrap;
+    }
+
+    // The block renderer: the element, plus its sort/op perspective when set.
+    function renderBlock(block) {
+      var el = renderBlockElement(block);
+      if (block && (block.sort || block.op)) return orientBlock(el, block);
+      return el;
+    }
+
+    // ---- The flow: raw chat-model output -> flat blocks with sort/op ----
+    // A first-cut, deterministic parser. It is deliberately simple:
+    //   * a fenced ``` block becomes a `code` block
+    //   * "# ", "## ", "### ", "#### " become h1..h4
+    //   * "- " / "* " lines merge into one `list` block
+    //   * "> " becomes a `quote` block
+    //   * blank lines separate paragraphs
+    //   * a leading "@Sort:op " (or "@Sort ", or "@:op ") makes the line its
+    //     own paragraph block, carrying `sort`/`op`, with the marker stripped
+    function parseMessage(text) {
+      var lines = String(text == null ? "" : text).replace(/\r\n?/g, "\n").split("\n");
+      var blocks = [], i = 0, n = lines.length, m, buf, items, para, h;
+
+      function marker(s) {
+        // "@Sort:op rest" (both), "@Sort rest" (sort only), "@:op rest" (op only).
+        var r = /^@([A-Za-z][\w ]*?)?(?::([\w-]+))?\s+(.*)$/.exec(s);
+        if (!r) return null;
+        var sort = r[1] ? r[1].trim() : null;
+        var op = r[2] || null;
+        if (!sort && !op) return null;
+        return { sort: sort, op: op, rest: r[3] };
+      }
+
+      while (i < n) {
+        var line = lines[i];
+
+        // Fenced code block.
+        if (/^```/.test(line)) {
+          var lang = (line.match(/^```(\w*)/) || [])[1] || null;
+          buf = [];
+          i++;
+          while (i < n && !/^```/.test(lines[i])) { buf.push(lines[i]); i++; }
+          i++; // closing fence
+          blocks.push({ type: "code", lang: lang, text: buf.join("\n") });
+          continue;
+        }
+
+        if (/^\s*$/.test(line)) { i++; continue; }
+
+        // A sort/op marker is its own block.
+        m = marker(line);
+        if (m) {
+          blocks.push({ type: "p", text: m.rest, sort: m.sort, op: m.op });
+          i++;
+          continue;
+        }
+
+        // Headings.
+        h = /^(#{1,4})\s+(.*)$/.exec(line);
+        if (h) {
+          blocks.push({ type: "h" + h[1].length, text: h[2] });
+          i++;
+          continue;
+        }
+
+        // Quote.
+        if (/^>\s?/.test(line)) {
+          buf = [];
+          while (i < n && /^>\s?/.test(lines[i])) {
+            buf.push(lines[i].replace(/^>\s?/, ""));
+            i++;
+          }
+          blocks.push({ type: "quote", text: buf.join(" ") });
+          continue;
+        }
+
+        // List (consecutive items merge into one block).
+        if (/^[-*]\s+/.test(line)) {
+          items = [];
+          while (i < n && /^[-*]\s+/.test(lines[i])) {
+            items.push(lines[i].replace(/^[-*]\s+/, ""));
+            i++;
+          }
+          blocks.push({ type: "list", items: items });
+          continue;
+        }
+
+        // Paragraph (consecutive non-blank lines merge).
+        para = [line];
+        i++;
+        while (i < n && !/^\s*$/.test(lines[i]) && !/^```/.test(lines[i]) &&
+               !/^@/.test(lines[i]) && !/^#{1,4}\s+/.test(lines[i]) &&
+               !/^>\s?/.test(lines[i]) && !/^[-*]\s+/.test(lines[i])) {
+          para.push(lines[i]);
+          i++;
+        }
+        blocks.push({ type: "p", text: para.join(" ") });
+      }
+      return blocks;
+    }
+
+    // A DocumentFragment of sibling blocks.
+    function renderBlocks(blocks) {
+      var frag = document.createDocumentFragment();
+      (blocks || []).forEach(function (block) {
+        if (block) frag.appendChild(renderBlock(block));
+      });
+      return frag;
+    }
+
+    // Build the .msg structure exactly as the previous static markup did.
+    function renderMessage(msg) {
+      var isUser = msg.role === "user";
+
+      var wrap = document.createElement("div");
+      wrap.className = "msg " + (isUser ? "msg--user" : "msg--assistant");
+
+      var avatar = document.createElement("div");
+      avatar.setAttribute("aria-hidden", "true");
+      if (isUser) {
+        avatar.className = "msg__avatar msg__avatar--user";
+        avatar.textContent = "J";
+      } else {
+        avatar.className = "msg__avatar msg__avatar--assistant";
+        avatar.innerHTML =
+          '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M4 13c4.5 0 7-2.6 8.3-5.2C13.3 5.9 15 4.8 17 4.8c2.9 0 5.2 2.3 5.2 5.2 0 3.6-2.9 6.5-6.5 6.5H7.3C5.5 16.5 4 15 4 13Z" />' +
+            '<circle cx="17" cy="8.6" r="0.9" fill="currentColor" stroke="none" />' +
+            '<path d="M8.5 13.5c2 .5 4.2.3 6-.8" />' +
+          "</svg>";
+      }
+
+      var body = document.createElement("div");
+      body.className = "msg__body";
+
+      var name = document.createElement("div");
+      name.className = "msg__name";
+      name.textContent = isUser ? "You" : "Wren";
+      body.appendChild(name);
+
+      if (isUser) {
+        var bubble = document.createElement("div");
+        bubble.className = "msg__bubble";
+        bubble.appendChild(renderBlocks(msg.blocks));
+        body.appendChild(bubble);
+      } else {
+        var content = document.createElement("div");
+        content.className = "msg__content";
+        content.appendChild(renderBlocks(msg.blocks));
+        body.appendChild(content);
+        body.appendChild(renderActions());
+      }
+
+      wrap.appendChild(avatar);
+      wrap.appendChild(body);
+      return wrap;
+    }
+
+    // Assistant action row (copy / good / bad), matching the static markup.
+    function renderActions() {
+      var actions = document.createElement("div");
+      actions.className = "msg__actions";
+      var icons = [
+        ["Copy", '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'],
+        ["Good response", '<path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Z"/><path d="M7 10l4-7a2 2 0 0 1 2 2v4h5.5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.3 21H7"/>'],
+        ["Bad response", '<path d="M17 14V3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3Z"/><path d="M17 14l-4 7a2 2 0 0 1-2-2v-4H5.5a2 2 0 0 1-2-2.3l1.2-7A2 2 0 0 1 6.7 3H17"/>']
+      ];
+      icons.forEach(function (pair) {
+        var btn = document.createElement("button");
+        btn.className = "icon-btn icon-btn--sm";
+        btn.setAttribute("aria-label", pair[0]);
+        btn.innerHTML =
+          '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+          pair[1] + "</svg>";
+        actions.appendChild(btn);
+      });
+      return actions;
+    }
+
+    // ---- The flow, end to end ----
+    // `modelOutput` is a chat model's reply as plain text. parseMessage()
+    // turns it into the flat block list, each block oriented around a sort
+    // and an operation. The final message below is exactly what it produced.
+    var modelOutput = [
+      "## Sorts and operations",
+      "",
+      "@File:read Read the renderer source.",
+      "@File:edit Added a sort and an op to every block.",
+      "@Directory:list Listed the app folder — four files.",
+      "@Host:test Reached mac2 over SSH.",
+      "@Service:restart Kicked the voice-web daemon on :8787.",
+      "@Sheet:write Updated the 01 - Sorts tab.",
+      "@Number:compute Counted 24 blocks in the thread.",
+      "@:render Rebuilt the legend to show both.",
+      "@:verify Checked every block still renders.",
+      "",
+      "The same reply, seen as objects:",
+      "",
+      "- a File is read, then edited",
+      "- a Directory is listed",
+      "- a Host is tested over SSH",
+      "- a Service is restarted",
+      "",
+      "> Every block is oriented around a sort and an operation.",
+      "",
+      "```js",
+      "renderBlock({ type: \"p\", text: \"...\", sort: \"File\", op: \"read\" });",
+      "```"
+    ].join("\n");
+
+    // ---- The index — the lookup table, as aligned columns ----
+    // Every sort and every operation, one line each. The same two tables
+    // live in Google Sheets, one clean table per sheet.
+    var indexText = [
+      "SORTS (48)",
+      "Host                                Hosts & machines",
+      "Machine / node                      Hosts & machines",
+      "NAS                                 Hosts & machines",
+      "Gateway / router                    Hosts & machines",
+      "Repo                                Repos & version control",
+      "Branch                              Repos & version control",
+      "Commit                              Repos & version control",
+      "Org                                 Repos & version control",
+      "File                                Files & storage",
+      "Directory                           Files & storage",
+      "Vault                               Files & storage",
+      "Mount                               Files & storage",
+      "Volume                              Files & storage",
+      "Drive                               Files & storage",
+      "Secret                              Secrets & identity",
+      "Credential                          Secrets & identity",
+      "Token                               Secrets & identity",
+      "API key                             Secrets & identity",
+      "Password                            Secrets & identity",
+      "Sheet                               Cloud / Google artifacts",
+      "Workbook                            Cloud / Google artifacts",
+      "Document                            Cloud / Google artifacts",
+      "Workflow                            Cloud / Google artifacts",
+      "Cluster                             Compute & orchestration",
+      "VM                                  Compute & orchestration",
+      "Namespace                           Compute & orchestration",
+      "Deployment                          Compute & orchestration",
+      "Pod                                 Compute & orchestration",
+      "PVC / ConfigMap                     Compute & orchestration",
+      "Container                           Compute & orchestration",
+      "Service                             Compute & orchestration",
+      "Image                               Compute & orchestration",
+      "3D model                            Compute & orchestration",
+      "Network                             Compute & orchestration",
+      "Agent                               Agents & work management",
+      "Task                                Agents & work management",
+      "Queue                               Agents & work management",
+      "Inbox                               Agents & work management",
+      "Paper                               Knowledge artifacts",
+      "Note                                Knowledge artifacts",
+      "Transcript                          Knowledge artifacts",
+      "Model                               Models & sessions",
+      "Session                             Models & sessions",
+      "Sort                                Meta-objects",
+      "Operation                           Meta-objects",
+      "Signature                           Meta-objects",
+      "Term                                Meta-objects",
+      "Congruence                          Meta-objects",
+      "",
+      "OPERATIONS (147)",
+      "[Process / Service]",
+      "start                               LaunchAgent com.global-cloudwork.voice-agent \u2192\u2026",
+      "stop                                service \u2192 stopped process",
+      "restart / refresh                   service \u2192 fresh process",
+      "enable / disable                    service \u2192 state",
+      "pause / resume                      service process \u2192 SIGSTOP/SIGCONT",
+      "control                             service \u2192 state",
+      "restart voice web / control server  LaunchDaemon com.global-cloudwork.voice-web \u2192\u2026",
+      "reboot host                         host \u2192 reboot",
+      "keep alive / prevent sleep          host/process \u2192 no sleep",
+      "tail / follow log                   log file \u2192 log stream",
+      "query service status                service \u2192 status",
+      "[Session / Agent]",
+      "spawn                               task description \u2192 child session (ses...)",
+      "continue session                    session id \u2192 further turns",
+      "create session                      directory/title \u2192 session",
+      "delete session                      session id \u2192 gone",
+      "interrupt session                   session id \u2192 stopped generation",
+      "query session messages              session id \u2192 transcript",
+      "prompt session                      session + text \u2192 reply",
+      "cancel / stop agents                running agents \u2192 cancelled work",
+      "increment failed-voice counter      counter file \u2192 +1",
+      "timestamp exchange                  clock \u2192 timestamped reply",
+      "[File]",
+      "read                                path \u2192 contents",
+      "write                               path + text \u2192 file",
+      "append                              path + text \u2192 appended file",
+      "edit in place                       path + pattern \u2192 modified file",
+      "move / rename                       src,dst \u2192 relocated",
+      "copy                                src,dst \u2192 duplicate",
+      "delete                              path \u2192 removed",
+      "list                                dir \u2192 names",
+      "search contents                     pattern+tree \u2192 matches",
+      "find by name                        name+tree \u2192 paths",
+      "stat / size                         path \u2192 metadata",
+      "permissions                         path+mode \u2192 mode",
+      "symlink                             target,link \u2192 symlink",
+      "hash / compare                      two files \u2192 equality",
+      "install file with mode              src,dst,mode \u2192 placed file",
+      "[Directory]",
+      "create                              path \u2192 dir",
+      "move contents                       src dir,dst dir \u2192 merged",
+      "move whole tree                     src,dst \u2192 relocated tree",
+      "rename                              dir \u2192 renamed",
+      "consolidate to home                 ~/Desktop/* \u2192 flattened home",
+      "[Volume / Mount]",
+      "mount NAS                           smb://user@host/nas \u2192 /Volumes/nas",
+      "unmount                             mount point \u2192 detached",
+      "quiesce writes before unplug        writer + volume \u2192 safe detach",
+      "re-mount after drop                 volume \u2192 reattached",
+      "list volumes                        system \u2192 mounts",
+      "[Host / Remote]",
+      "ssh connect                         alias \u2192 shell",
+      "run remote command                  host + cmd \u2192 output",
+      "copy to/from host                   host,path \u2192 transferred",
+      "load ssh key                        key \u2192 agent identity",
+      "test ssh                            host \u2192 reachability",
+      "tail remote log                     host + log \u2192 stream",
+      "remote install/deploy               host + files \u2192 deployed service",
+      "[Network / Device]",
+      "ping                                host \u2192 reachability",
+      "port check                          host,port \u2192 open/closed",
+      "get local IP                        interface \u2192 address",
+      "arp / MAC lookup                    IP \u2192 MAC",
+      "wifi                                radio \u2192 state",
+      "bluetooth power                     radio \u2192 state",
+      "bluetooth pair / unpair             device \u2192 paired state",
+      "scan wifi / neighbors               radio \u2192 list",
+      "[GUI / Window / Screen]",
+      "open app                            app name \u2192 window",
+      "open URL                            URL \u2192 browser tab",
+      "open Settings pane                  pane id \u2192 pane",
+      "focus / bring to front              window \u2192 focused",
+      "move / resize window                window+geometry \u2192 layout",
+      "full screen                         window \u2192 fullscreen",
+      "type text / keystroke               text \u2192 input",
+      "click                               coordinate/element \u2192 click",
+      "screen capture                      display \u2192 PNG",
+      "read TCC permissions                TCC db \u2192 rows",
+      "set audio in/out device             device \u2192 routing",
+      "toggle mic mute                     input volume \u2192 muted/unmuted",
+      "play sound / speak                  text/audio \u2192 audio",
+      "[Google Workspace]",
+      "get token                           gcloud auth \u2192 bearer token",
+      "list / search Drive                 query \u2192 file list",
+      "read sheet values                   spreadsheet id + range \u2192 values",
+      "write / update sheet values         id + range + values \u2192 updated cells",
+      "batch update sheet                  id + requests \u2192 structure changes",
+      "create spreadsheet                  title \u2192 sheet id",
+      "export / download Drive file        file id \u2192 local file",
+      "search Gmail                        query \u2192 messages",
+      "send email                          to,subject,body \u2192 sent mail",
+      "[Git / Repo]",
+      "clone                               URL \u2192 local repo",
+      "pull                                repo \u2192 updated tree",
+      "create branch                       name \u2192 branch",
+      "delete branch                       name \u2192 removed",
+      "rename branch                       old,new \u2192 renamed",
+      "commit                              changes,message \u2192 commit",
+      "push                                branch \u2192 remote update",
+      "set remote                          URL \u2192 remote",
+      "create repo                         name,visibility \u2192 repo",
+      "list repos                          account/org \u2192 list",
+      "list org repos                      org \u2192 list",
+      "create issue                        repo,title \u2192 issue",
+      "auth gh                             token \u2192 auth",
+      "mirror / copy repo                  src,dst \u2192 duplicated tree",
+      "write .gitignore                    patterns \u2192 ignore file",
+      "[Kubernetes / Cluster]",
+      "provision cluster                   provision script \u2192 running cluster",
+      "remove cluster                      cluster \u2192 removed",
+      "start / stop colima VM              profile rke2 \u2192 VM state",
+      "bootstrap Argo CD                   cluster \u2192 Argo CD",
+      "apply application set               manifest \u2192 deployed apps",
+      "apply config                        manifest \u2192 resource",
+      "get status                          resources \u2192 state",
+      "port-forward / tunnel API           cluster \u2192 local :6443",
+      "use kubeconfig                      config \u2192 context",
+      "[Workflow / n8n]",
+      "list workflows                      n8n instance \u2192 list",
+      "read workflow                       id \u2192 JSON",
+      "disable workflow                    id \u2192 inactive",
+      "run / trigger workflow              id \u2192 execution",
+      "edit workflow nodes                 id,graph \u2192 updated flow",
+      "[Model / Provider]",
+      "list models                         provider \u2192 list",
+      "download model                      name \u2192 local model",
+      "run model                           prompt \u2192 completion",
+      "switch provider                     config + env \u2192 new backend",
+      "set model                           model id \u2192 selected model",
+      "[Web / Page / Render]",
+      "write HTML/CSS                      markup \u2192 page files",
+      "serve locally                       dir \u2192 HTTP server",
+      "render / screenshot page            URL \u2192 image/verification",
+      "render OpenSCAD model               .scad \u2192 PNG/STL",
+      "create 3D shape                     dims \u2192 .scad",
+      "measure model                       model \u2192 dims/volume",
+      "reload page                         browser tab \u2192 fresh page",
+      "[Media]",
+      "play video/music                    URL \u2192 playback",
+      "download torrent                    magnet/.torrent \u2192 file",
+      "read lyrics                         song \u2192 text",
+      "[Search / Research]",
+      "web search                          query \u2192 results",
+      "fetch page                          URL \u2192 text",
+      "search arXiv                        topic \u2192 papers",
+      "search library/provider             topic \u2192 providers",
+      "research topic \u2192 doc                topic \u2192 markdown",
+      "[Task / Memory]",
+      "read memory                         notes \u2192 context",
+      "update memory                       notes + text \u2192 updated memory",
+      "read inbox                          Inbox.md \u2192 raw tasks",
+      "create task file                    task \u2192 markdown",
+      "clear inbox                         inbox \u2192 empty",
+      "append queue                        queue.tsv \u2192 queued row",
+      "run queue script                    queue \u2192 dispatched agents",
+      "log error                           errors store \u2192 entry",
+      "surface error to user               failure \u2192 spoken report",
+      "schedule recurring job              schedule + cmd \u2192 cron/launchd job",
+      "[Math / Compute]",
+      "enumerate involutions               boolean-function set \u2192 counts",
+      "compute confidence limits           dataset \u2192 50%/90% bounds",
+      "build comparison spreadsheet        inputs \u2192 sheet",
+      "sum volumes                         component dims \u2192 total",
+      "build mermaid diagram               math object \u2192 .mmd"
+    ].join("\n");
+
+    // ---- The conversation (verbatim from the previous static thread) ----
+    var conversation = [
+      { role: "user", blocks: [
+        { type: "p", text: "Right now, I want you to completely wipe everything we've got on this page. A fresh slate — just a standard HTML page with a CSS file attached, both essentially blank. Maybe an H1 that says Header 1." }
+      ]},
+      { role: "assistant", blocks: [
+        { type: "p", html: "<p>Two things, doing both. <strong>One:</strong> recording the native voice fix as a plan only — nothing built, just the design on the record. <strong>Two:</strong> wiping the page to a clean slate — a standard blank HTML with a linked CSS, just an H1 that says \"Header 1.\"</p>" }
+      ]},
+      { role: "user", blocks: [
+        { type: "p", text: "Stop — do not do anything. You are making a mistake if you have to back something up. I do not want to work on the actual product. I want an HTML page with CSS and that's it!" }
+      ]},
+      { role: "assistant", blocks: [
+        { type: "p", html: "<p>Yes, I hear you. And the blank page is done — it's in a new folder called <code>web</code> in your home: <code>index.html</code> with just the Header 1, and a blank <code>styles.css</code>. Nothing else, and the product untouched.</p>" }
+      ]},
+      { role: "user", blocks: [
+        { type: "p", text: "I would like to see that on the Mac as I requested. Show me a web page that is running locally on this machine, just blank in a window so I can see it. We're completely redesigning the webpage — make me a new webpage and show it to me in the browser." }
+      ]},
+      { role: "assistant", blocks: [
+        { type: "p", html: "<p>Right — the server didn't stay up. Starting it properly in the background this time. There it is, on screen: Safari open to a locally served page, running right on this Mac, separate from the voice app. It's a blank page with just \"Header 1,\" and the stylesheet is linked and empty. That's your fresh slate. What do you want to add first?</p>" }
+      ]},
+      { role: "user", blocks: [
+        { type: "p", text: "Okay, so in a new tab — a whole new window, separate from that one. I'm going to open a chat app on the side. I want you to recreate that on the left-hand side. Header one... I don't want the sidebar." }
+      ]},
+      { role: "assistant", blocks: [
+        { type: "p", html: "<p>Ha — no worries, glad it's up. Building it now: a chat UI in its own window, separate from the blank page — sidebar, chat window, input, the whole thing.</p>" }
+      ]},
+      { role: "user", blocks: [
+        { type: "p", text: "You know what? Yeah, give me everything. The sidebar, the chat window, everything. Do a one-to-one copy of the style, and open the source to see how it's doing its mobile styles." }
+      ]},
+      { role: "assistant", blocks: [
+        { type: "p", html: "<p>It'll study the real page — layout and mobile breakpoints — then build the clone: sidebar, chat window, composer, responsive down to the mobile drawer. It'll open in its own Safari window when it's done.</p>" }
+      ]},
+      { role: "user", blocks: [
+        { type: "p", text: "Is there anything on that page that screams proprietary software? It's a standard web page. I'm just asking you to recreate a facsimile of it for me, for my own personal use." }
+      ]},
+      { role: "assistant", blocks: [
+        { type: "p", html: "<p>You're right, and I'll drop it. A sidebar width and a button radius aren't proprietary — it's a common layout, and a personal facsimile is exactly what you asked for. That caveat was noise, and I shouldn't have added it.</p>" }
+      ]},
+      { role: "user", blocks: [
+        { type: "p", text: "Dope — you killed it. You did exactly what I requested. Could you put them side by side so I can see them both, the original and the new version?" }
+      ]},
+      { role: "assistant", blocks: [
+        { type: "p", html: "<p>Both up, side by side — the original on the left half, your clone on the right half. So you can compare them directly: the sidebar width, the composer, the spacing, the colors. Tell me what's off and I'll adjust the clone to match.</p>" }
+      ]},
+      { role: "user", blocks: [
+        { type: "p", text: "Okay, so on my version: remove all the old branding references, and populate it with our conversation history. We want to work toward the same style of agentic voice use as the big three labs." }
+      ]},
+      { role: "assistant", blocks: [
+        { type: "p", html: "<p>On it. Stripping the old branding out of the page — the wordmark, the model pill, the logo mark, the disclaimer line — and replacing it with <strong>Wren</strong>. Renaming the folder to a neutral <code>/chat/</code>, and seeding the thread with our real conversation from the voice log. Opening it in Safari when it's done.</p>" }
+      ]},
+
+      // ---- Renderer check (demo) — delete this message once verified ----
+      { role: "assistant", blocks: [
+        { type: "h2", text: "Renderer check" },
+        { type: "p", html: "This final message is a demo of every block type — <strong>delete it</strong> once the renderer is confirmed working. It shows a heading, a paragraph, a code block, inline and display math, and a Mermaid diagram." },
+        { type: "code", lang: "js", text: "function greet(name) {\n  return \"Hello, \" + name + \"!\";\n}" },
+        { type: "latex", text: "E = mc^2" },
+        { type: "latex", text: "\\int_0^\\infty e^{-x^2}\\,dx = \\frac{\\sqrt{\\pi}}{2}", display: true },
+        { type: "latex", lines: ["a^2 + b^2 = c^2", "\\Rightarrow c = \\sqrt{a^2 + b^2}"], display: true },
+        { type: "mermaid", text: "flowchart TD\n  A[Prompt] --> B[Render blocks]\n  B --> C[Show reply]" }
+      ]},
+
+      // ---- The Kubernetes repository — a fluid statement ----
+      { role: "assistant", blocks: [
+        { type: "h2", text: "The Kubernetes repository" },
+        { type: "p", html: "<code>/Users/mac-one/kubernetes</code> is a small, declarative GitOps repository — the public Git repository <code>mcconnellj/Kubernetes</code>. It is not a framework and not a management layer; it is a single source of truth written directly as shell scripts and Kubernetes resources. Everything the estate runs is described here, and the cluster is reconciled toward that description rather than configured by hand." },
+        { type: "p", html: "The source of truth is <code>applications/</code>. Each application lives in its own directory, <code>applications/&lt;app&gt; on-prem/</code>, carrying an authoring Helm chart (<code>Chart.yaml</code>, <code>values.yaml</code>, <code>templates/</code>) and, for apps that use it, an immutable rendered copy under <code>releases/&lt;version&gt;/</code>. Alongside the chart sits a <code>config.json</code> that declares the app's identity and its place in the world." },
+        { type: "list", items: [
+          { html: "<code>app</code> and <code>cluster</code> — the application's name and its target cluster (<code>on-prem</code>)." },
+          { html: "<code>enabled</code> — whether the ApplicationSet should generate it at all; <code>voice</code> is the one entry set to <code>false</code>." },
+          { html: "<code>namespace</code> — the isolation boundary the app deploys into." },
+          { html: "<code>source</code> — how to render it: <code>helm</code> for a chart, <code>directory</code> for raw manifests (only <code>sqlite</code> uses this)." },
+          { html: "<code>versions</code> — the pinned version per environment: <code>development</code>, <code>staging</code>, and <code>production</code>." }
+        ]},
+        { type: "code", lang: "json", text: '{\n  "app": "wren",\n  "cluster": "on-prem",\n  "enabled": true,\n  "namespace": "wren",\n  "source": { "type": "helm", "path": "applications/wren on-prem" },\n  "versions": { "development": "0.1.0", "staging": "0.1.0", "production": "0.1.0" }\n}' },
+        { type: "h3", text: "One catalog, many environments" },
+        { type: "p", html: "<code>kubernetes/argocd/application-set.yaml</code> turns that catalog into running software. Its <strong>matrix</strong> generator crosses two dimensions: a <strong>git file generator</strong> that reads every <code>applications/*/config.json</code> on <code>main</code>, and an <strong>scmProvider</strong> generator that enumerates the active environment branches from GitHub (<code>branchMatch: development|staging|production</code>). The cross product is the set of deployable units:" },
+        { type: "latex", text: "A \\times E = \\{\\, (a, e) \\mid a \\in \\mathrm{catalog},\\ a.\\mathrm{enabled} = \\mathrm{true},\\ e \\in \\{\\mathrm{development}, \\mathrm{staging}, \\mathrm{production}\\} \\,\\}", display: true },
+        { type: "p", html: "A selector keeps only <code>enabled == true</code>, and the template names each result <code>&lt;app&gt;-&lt;environment&gt;</code> in namespace <code>argocd</code>, labeled with <code>app-name</code> and <code>environment</code>. So the catalog's 22 enabled apps become 66 Applications — one per app per environment — while <code>voice</code> is simply never generated." },
+        { type: "mermaid", text: "flowchart TD\n  subgraph SOT[\"Source of truth\"]\n    A[\"applications/*/config.json on main\"]\n  end\n  subgraph MATRIX[\"ApplicationSet matrix\"]\n    B[\"git file generator: app catalog\"]\n    C[\"scmProvider: env branches\"]\n    D[\"app x environment\"]\n    B --> D\n    C --> D\n  end\n  subgraph HYD[\"Hydration and promotion\"]\n    E[\"Source Hydrator: render main to env-next\"]\n    F[\"Promoter: development to staging to production\"]\n    G[\"env branch (syncSource target)\"]\n    E --> F\n    F --> G\n  end\n  subgraph CLUSTER[\"RKE2 cluster\"]\n    H[\"Argo CD sync: prune + selfHeal\"]\n    I[\"Deployed resources\"]\n    H --> I\n  end\n  A --> B\n  A --> C\n  D --> E\n  G --> H" },
+        { type: "h3", text: "Hydration and promotion" },
+        { type: "p", html: "No one edits the environment branches by hand. <code>main</code> is the dry source; for each generated Application the <strong>Source Hydrator</strong> renders the chart from <code>main</code> and writes the result to the matching <code>-next</code> branch (<code>development-next</code>, <code>staging-next</code>, <code>production-next</code>). Those <code>-next</code> branches are hydration staging — deliberately ignored by the sync generator and never synced." },
+        { type: "p", html: "The <strong>Promoter</strong> then moves a change forward through the environments in a fixed order, gated by commit statuses: the <code>DependentsSuccessfulCommitStatus</code> ensures earlier environments succeeded, and the Argo CD-derived <code>traefik-health</code> status reflects live application health. The order is" },
+        { type: "latex", text: "\\mathrm{development} \\to \\mathrm{staging} \\to \\mathrm{production}" },
+        { type: "p", html: "with <code>autoMerge</code> enabled for development and staging but <strong>off</strong> for production — so production is always a deliberate manual step. Only when promotion lands does Argo CD sync the plain environment branch (the <code>syncSource</code> target), reconciling the cluster with <code>prune</code> and <code>selfHeal</code>." },
+        { type: "h3", text: "The cluster it lands on" },
+        { type: "p", html: "Everything converges on a single-node <strong>RKE2</strong> cluster. RKE2 is Linux-only, so on macOS it is built inside a Colima VM; on Linux it installs directly, and the build is teardown-first and idempotent. <strong>Cilium</strong> is the CNI and kube-proxy replacement (with Hubble), installed from RKE2's manifests directory because the node cannot become Ready — and Argo CD cannot schedule — until a CNI exists. <strong>Traefik</strong> owns the Gateway API (<code>GatewayClass: traefik</code>, a shared Gateway on HTTP :80 and HTTPS :443), <strong>cert-manager</strong> issues the TLS certificates, Rancher's local-path-provisioner supplies the default StorageClass, and <strong>Argo CD</strong> runs the generated Applications under <code>AppProject: app-project</code>." },
+        { type: "list", items: [
+          { html: "<code>bash/omen/bootstrap.sh</code> — the local RKE2 build (native on Linux, inside the Colima VM on macOS)." },
+          { html: "<code>bash/cloud/at-provision.sh</code> — validates the persistent infrastructure and (re)creates the disposable GCP VM with <code>at-boot.sh</code> as its startup script." },
+          { html: "<code>bash/cloud/at-boot.sh</code> — intentionally trivial: it only downloads the canonical <code>at-login.sh</code> to <code>/root/at-login.sh</code>." },
+          { html: "<code>bash/cloud/at-login.sh</code> — the sole manual bootstrap entry point: builds RKE2, installs Cilium and the StorageClass, applies the CRDs and Argo CD resources, creates the GitHub App Secret, and applies the ApplicationSets." }
+        ]},
+        { type: "h3", text: "Network context" },
+        { type: "p", html: "The repository keeps its network context structural and free of identifiers. The on-prem cluster node comes down to an <strong>OpenWrt router</strong>, which routes to its children — a <strong>NAS</strong> and the <strong>Macs</strong> (two today, a third planned) — as peers, not a hierarchy. The same estate is reached and managed over <strong>WireGuard</strong>, <strong>Salt</strong>, and <strong>Tailscale</strong>. The cloud path is separate: a disposable VM created against persistent infrastructure (VPC, static IP, firewall tag, service account), destroyed and recreated without touching those persistent resources." },
+        { type: "mermaid", text: "flowchart TD\n  subgraph LAN[\"On-prem LAN\"]\n    R[\"OpenWrt router (gateway)\"]\n    N[\"NAS\"]\n    M1[\"Mac 1\"]\n    M2[\"Mac 2\"]\n    M3[\"Mac 3 (planned)\"]\n    R -->|peer| N\n    R -->|peer| M1\n    R -->|peer| M2\n    R -->|peer| M3\n  end\n  subgraph OVL[\"Overlays / management\"]\n    W[\"WireGuard\"]\n    S[\"Salt\"]\n    T[\"Tailscale\"]\n  end\n  subgraph CLD[\"Cloud (disposable)\"]\n    V[\"GCP VM: RKE2 + Argo CD\"]\n  end\n  R -.->|overlay| W\n  R -.->|overlay| S\n  R -.->|overlay| T\n  W -.->|tunnel| V\n  S -.->|config| V\n  T -.->|mesh| V" },
+        { type: "quote", text: "main is the only hand-edited source; every environment branch, and every -next branch, is derived." }
+      ]},
+
+      // ---- Sorts and operations — the parsed model output ----
+      { role: "assistant", blocks: parseMessage(modelOutput) },
+
+      // ---- The index — a plain lookup table at the end of the thread ----
+      { role: "assistant", blocks: [
+        { type: "h2", text: "Index" },
+        { type: "code", text: indexText }
+      ]},
+
+      // ---- The deployment deck — version 8 of 64 ----
+      // The approach for deploying the new system of communication, as eight
+      // bounded slides, front to back. This is the first cut of the 64-slide
+      // deck. Each slide is one unit: a heading plus a few blocks.
+      { role: "assistant", blocks: [
+        { type: "h2", text: "Deployment — version 8 of 64" },
+        { type: "p", html: "The approach for deploying the new system of communication — a new means of specification. Eight slides, front to back. This is the first cut of the 64-slide deck." },
+
+        { type: "h3", text: "1 · What this is" },
+        { type: "p", html: "This thread is not a transcript. It is a <strong>specification</strong> — a new means of saying exactly what the estate is and what to do to it, in a language we are still building." },
+        { type: "p", html: "We deploy it the way we deploy anything: one bounded unit at a time, front to back." },
+        { type: "quote", text: "A presentation, not a log. Eight slides now; sixty-four when the vocabulary is whole." },
+
+        { type: "h3", text: "2 · The kinds" },
+        { type: "p", html: "Every thing the agent acts on is a <strong>sort</strong> — a kind. We began with 48 candidate words and kept the 21 that carry weight." },
+        { type: "list", items: [
+          "Host", "Repo", "File", "Dir", "Mount", "Secret", "Sheet",
+          "Doc", "Workflow", "Cluster", "Resource", "Image", "Media",
+          "Process", "Session", "Agent", "Task", "Model", "Text", "Number", "Flag"
+        ]},
+        { type: "p", html: "Overloaded words are <em>split</em>, not merged, so each operation has one domain: <code>token</code> → <code>Secret</code> or <code>Number</code>; <code>image</code> → <code>Image</code> or <code>Media</code>; <code>service</code> → <code>Resource</code> or <code>Process</code>." },
+        { type: "latex", text: "S = \\{\\, \\mathrm{Host}, \\mathrm{Repo}, \\mathrm{File}, \\ldots \\,\\},\\quad |S| = 21", display: true },
+
+        { type: "h3", text: "3 · The enumeration" },
+        { type: "p", html: "A tuple of kinds is <strong>well-sorted</strong> when its items form a connected subgraph — each links to the one before. The signature <em>blooms</em>: add a kind and the well-sorted set grows along the links." },
+        { type: "p", html: "The heavy cross product is computed once, offline, by <strong>n8n</strong> and written to the NAS as one CSV per cross. The client reads and queries it; it never enumerates at runtime." },
+        { type: "code", lang: "text", text: "key, K1, ..., KN, structure, carrier, ops, laws, symmetries, mode\nFile|append|assoc   File  append  assoc  carrier+operations+laws  total", sort: "Workflow", op: "read" },
+        { type: "latex", text: "\\text{well-sorted} \\iff \\text{connected subgraph of the link graph}" },
+
+        { type: "h3", text: "4 · The notation" },
+        { type: "p", html: "The spec is written in a notation that is a <strong>simply typed lambda</strong>, but read as natural language." },
+        { type: "latex", text: "\\mathrm{read} : \\mathrm{File} \\rightharpoonup \\mathrm{Text} \\qquad \\mathrm{write} : \\mathrm{File} \\times \\mathrm{Text} \\to \\mathrm{File}", display: true },
+        { type: "p", html: "Total (<code>→</code>) or partial (<code>⇀</code>). <code>spawn</code> closes the algebra — it takes any term and yields a child session:" },
+        { type: "latex", text: "\\mathrm{spawn} : \\mathrm{Agent} \\times \\mathrm{Term} \\rightharpoonup \\mathrm{Session}" },
+        { type: "code", lang: "js", text: "spawn(general, ssh(h) ∘ apply_manifest(·, manifest))", sort: "Agent", op: "run" },
+
+        { type: "h3", text: "5 · The UI — Wren" },
+        { type: "p", html: "Wren is the renderer. A message is a flat list of sibling blocks — headings, prose, lists, code, math, diagrams — never nested." },
+        { type: "p", html: "Any block may carry a sort and an operation, and that gives it a colour: the sort is the primary accent (the rail and the tag), the operation family the secondary." },
+        { type: "list", items: [
+          "the sort → the primary accent",
+          "the operation → the secondary",
+          "the legend aggregates both"
+        ]},
+        { type: "quote", text: "A colour means a sort locally, on a block's rail, and globally, as its share of the thread." },
+
+        { type: "h3", text: "6 · The voice" },
+        { type: "p", html: "The same thread is spoken. The voice panel turns the page into a listening surface: one control, a live pill, a device route." },
+        { type: "p", html: "The voice agent runs on Mac 1 and answers over WebRTC; the page keeps the audio session alive so the microphone survives a screen-off." },
+        { type: "list", items: [
+          "Listen — the agent starts",
+          "Submit / Stop — the turn",
+          "Device — Bluetooth or loudspeaker"
+        ]},
+
+        { type: "h3", text: "7 · The flow" },
+        { type: "p", html: "The flow is a <strong>round sinnet</strong> — a square-knot braid. Each slide is a knot; the thread braids forward and back, so any point is reachable from any other." },
+        { type: "mermaid", text: "flowchart LR\n  S1[\"1 What this is\"] --> S2[\"2 The kinds\"]\n  S2 --> S3[\"3 The enumeration\"]\n  S3 --> S4[\"4 The notation\"]\n  S4 --> S5[\"5 The UI\"]\n  S5 --> S6[\"6 The voice\"]\n  S6 --> S7[\"7 The flow\"]\n  S7 --> S8[\"8 The vocabulary\"]\n  S8 -.->|braid| S1" },
+        { type: "p", html: "The movement spec: the deck moves front to back, and the braid lets a topic return. Version 64 is the whole braid." },
+
+        { type: "h3", text: "8 · The vocabulary point" },
+        { type: "p", html: "This will get very specific — to the point where human languages together do not have enough words. So we <strong>expand the number of words we have, significantly, to round out what we already have</strong>." },
+        { type: "p", html: "Only then do we think about growing and shrinking. First round out (48 sorts, 147 operations recorded); then prune (21 sorts, 53 operations kept)." },
+        { type: "quote", text: "Expand to round out; then grow and shrink. — version 8 of 64" }
+      ]}
+    ];
+
+    // ---- LaTeX auto-wrap --------------------------------------------------
+    // A wide display equation is re-rendered as multiple aligned lines that say
+    // the exact same thing. Break points are found only at brace/bracket depth
+    // 0, so a group, \frac, \sqrt, a sub/superscript or a matrix is never split.
+    // Relations are preferred; top-level binary operators are a second tier.
+    var TEX_REL = { le:1, leq:1, ge:1, geq:1, approx:1, to:1, Rightarrow:1, neq:1,
+      equiv:1, sim:1, propto:1, ll:1, gg:1, in:1, ni:1, subset:1, subseteq:1,
+      supset:1, supseteq:1, mid:1, mapsto:1, longrightarrow:1, rightarrow:1,
+      leftrightarrow:1, iff:1, implies:1, cong:1, simeq:1, doteq:1 };
+    var TEX_BIN = { pm:1, mp:1, times:1, cdot:1, div:1, ast:1, star:1, cup:1,
+      cap:1, oplus:1, otimes:1, wedge:1, vee:1, setminus:1 };
+
+    // Break points as [start, end] index pairs. Returns null when the TeX is
+    // already structured (an environment or an explicit line break), which we
+    // leave untouched. `rel`/`bin` are depth-0 relations and binary operators;
+    // `set` are commas at depth 1 inside a `\{ ... \}` set, a safe separator.
+    function texBreakPoints(tex) {
+      var rel = [], bin = [], set = [], stack = [], depth = 0, i = 0, n = tex.length, c, j, k, name;
+      while (i < n) {
+        c = tex.charAt(i);
+        if (c === "\\") {
+          j = i + 1;
+          if (j < n && /[a-zA-Z]/.test(tex.charAt(j))) {
+            k = j;
+            while (k < n && /[a-zA-Z]/.test(tex.charAt(k))) k++;
+            name = tex.slice(j, k);
+            if (name === "begin" || name === "end") return null;
+            if (depth === 0) {
+              if (TEX_REL[name]) rel.push([i, k]);
+              else if (TEX_BIN[name]) bin.push([i, k]);
+            }
+            i = k;
+            continue;
+          }
+          if (tex.charAt(j) === "\\") return null; // already multi-line
+          if (tex.charAt(j) === "{") { depth++; stack.push("set"); }
+          else if (tex.charAt(j) === "}") { depth = Math.max(0, depth - 1); stack.pop(); }
+          i = j + 1;
+          continue;
+        }
+        if (c === "{" || c === "(" || c === "[") { depth++; stack.push(c === "{" ? "group" : "paren"); i++; continue; }
+        if (c === "}" || c === ")" || c === "]") { depth = Math.max(0, depth - 1); stack.pop(); i++; continue; }
+        if (depth === 0) {
+          if (c === "=" || c === "<" || c === ">") rel.push([i, i + 1]);
+          else if (c === "+" || c === "-") bin.push([i, i + 1]);
+        } else if (c === "," && depth === 1 && stack[stack.length - 1] === "set") {
+          set.push([i + 1, i + 1]); // always break after a separator comma
+        }
+        i++;
+      }
+      return { rel: rel, bin: bin, set: set };
+    }
+
+    // Insert `\\` at each break point and wrap in an aligned environment.
+    // `style` "after" keeps the operator with the line it ends; "before" starts
+    // the continuation line with it. Both are tried, since either may fit.
+    function texAligned(tex, positions, style) {
+      var pts = positions.map(function (p) {
+        return style === "before" ? p[0] : p[1];
+      }).sort(function (a, b) { return a - b; });
+      var out = "", last = 0;
+      pts.forEach(function (p) {
+        if (p <= last) return;
+        out += tex.slice(last, p) + "\\\\ ";
+        last = p;
+      });
+      out += tex.slice(last);
+      return "\\begin{aligned}" + out + "\\end{aligned}";
+    }
+
+    // Render TeX into a node. True when KaTeX did not throw.
+    function katexRender(node, tex, display) {
+      try {
+        window.katex.render(tex, node, { displayMode: display, throwOnError: false });
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function latexOverflows(node) {
+      return node.scrollWidth > node.clientWidth + 1;
+    }
+
+    // Re-render an overflowing equation as multiple aligned lines. Returns true
+    // when a wrapped version fits; otherwise restores the original and returns
+    // false so the caller keeps the horizontal-scroll fallback.
+    function autoWrapLatex(node, tex, display) {
+      var bp = texBreakPoints(tex);
+      if (!bp) return false;
+      var tiers = [];
+      if (bp.rel.length) tiers.push(bp.rel);
+      if (bp.bin.length) tiers.push(bp.rel.concat(bp.bin));
+      if (bp.set.length) tiers.push(bp.rel.concat(bp.bin, bp.set));
+      var styles = ["after", "before"];
+      for (var t = 0; t < tiers.length; t++) {
+        for (var s = 0; s < styles.length; s++) {
+          if (!katexRender(node, texAligned(tex, tiers[t], styles[s]), display)) continue;
+          if (node.querySelector(".katex-error")) continue;
+          if (!latexOverflows(node)) {
+            node.setAttribute("data-wrapped", "true");
+            return true;
+          }
+        }
+      }
+      katexRender(node, tex, display);
+      return false;
+    }
+
+    // ---- Global colour: the thread legend --------------------------------
+    // The local accents aggregate into one global view: a sticky legend at
+    // the top of the thread. Sorts and operations are both first-class kinds,
+    // so the legend lists each: one row per kind, with that kind's chips and a
+    // weighted bar whose segments reuse the very same kind colours as the
+    // blocks. A colour therefore means a kind locally, on a block's rail, and
+    // globally, as its share of the thread. Deterministic: one pass over the
+    // rendered blocks.
+    function buildLegend(container) {
+      var sortNodes = container.querySelectorAll(".sorted[data-sort]");
+      var opNodes = container.querySelectorAll(".sorted[data-op]");
+      var oriented = container.querySelectorAll(".sorted");
+      if (!oriented.length) return;
+
+      // One tally per colour role: how many oriented blocks carry each sort,
+      // and each operation. Most-used first; ties broken by name (stable).
+      function tally(list, attr) {
+        var counts = {}, order = [];
+        Array.prototype.forEach.call(list, function (n) {
+          var k = n.getAttribute(attr);
+          if (!counts[k]) { counts[k] = 0; order.push(k); }
+          counts[k]++;
+        });
+        return {
+          counts: counts,
+          keys: order.slice().sort(function (a, b) {
+            return counts[b] - counts[a] || (a < b ? -1 : a > b ? 1 : 0);
+          })
+        };
+      }
+
+      var sorts = tally(sortNodes, "data-sort");
+      var ops = tally(opNodes, "data-op");
+      var total = oriented.length;
+      var dominant = sorts.keys.length ? kindAccent(FIELD_KIND.sort)
+        : (ops.keys.length ? kindAccent(FIELD_KIND.op) : KIND_ACCENT_DEFAULT);
+
+      var legend = document.createElement("div");
+      legend.className = "legend";
+      legend.setAttribute("role", "note");
+      legend.setAttribute("aria-label", "Sorts and operations in this thread");
+      legend.style.setProperty("--legend-tint", hexToRgba(dominant, 0.06));
+      legend.style.setProperty("--legend-line", hexToRgba(dominant, 0.28));
+
+      var head = document.createElement("div");
+      head.className = "legend__head";
+      var title = document.createElement("span");
+      title.className = "legend__title";
+      title.textContent = "Sorts and operations in this thread";
+      var meta = document.createElement("span");
+      meta.className = "legend__meta";
+      meta.textContent = total + " oriented block" + (total === 1 ? "" : "s") +
+        " · " + sorts.keys.length + " sort" + (sorts.keys.length === 1 ? "" : "s") +
+        " · " + ops.keys.length + " operation" + (ops.keys.length === 1 ? "" : "s");
+      head.appendChild(title);
+      head.appendChild(meta);
+      legend.appendChild(head);
+
+      // One row per colour role: a sub-label, the chips, and the weighted bar.
+      function addGroup(label, keys, counts, accentFor) {
+        if (!keys.length) return;
+
+        var sub = document.createElement("div");
+        sub.className = "legend__sub";
+        sub.textContent = label;
+
+        var chips = document.createElement("div");
+        chips.className = "legend__chips";
+        keys.forEach(function (k) {
+          var accent = accentFor(k);
+          var chip = document.createElement("span");
+          chip.className = "legend__chip";
+          chip.setAttribute("data-key", k);
+          chip.style.setProperty("--chip-accent", accent);
+          chip.style.setProperty("--chip-soft", hexToRgba(accent, 0.14));
+          chip.style.setProperty("--chip-line", hexToRgba(accent, 0.34));
+          var dot = document.createElement("span");
+          dot.className = "legend__dot";
+          var name = document.createElement("span");
+          name.className = "legend__sort";
+          name.textContent = k;
+          var count = document.createElement("span");
+          count.className = "legend__count";
+          count.textContent = "×" + counts[k];
+          chip.appendChild(dot);
+          chip.appendChild(name);
+          chip.appendChild(count);
+          chips.appendChild(chip);
+        });
+
+        var bar = document.createElement("div");
+        bar.className = "legend__bar";
+        bar.setAttribute("aria-hidden", "true");
+        keys.forEach(function (k) {
+          var seg = document.createElement("span");
+          seg.className = "legend__seg";
+          seg.style.setProperty("--seg-accent", accentFor(k));
+          seg.style.width = (counts[k] / total * 100) + "%";
+          seg.title = k + " ×" + counts[k];
+          bar.appendChild(seg);
+        });
+
+        legend.appendChild(sub);
+        legend.appendChild(chips);
+        legend.appendChild(bar);
+      }
+
+      addGroup("Sorts", sorts.keys, sorts.counts, function () {
+        return kindAccent(FIELD_KIND.sort);
+      });
+      addGroup("Operations", ops.keys, ops.counts, function () {
+        return kindAccent(FIELD_KIND.op);
+      });
+
+      container.insertBefore(legend, container.firstChild);
+    }
+
+    // ---- Render on load; degrade to plain text if a CDN is unreachable ----
+    document.addEventListener("DOMContentLoaded", function () {
+      var container = document.getElementById("threadInner");
+      if (!container) return;
+
+      // Opening a chat lands at the end of the conversation, not the top.
+      var thread = document.getElementById("thread");
+      function scrollToEnd() {
+        if (thread) thread.scrollTop = thread.scrollHeight;
+      }
+
+      var frag = document.createDocumentFragment();
+      conversation.forEach(function (msg) {
+        frag.appendChild(renderMessage(msg));
+      });
+      container.appendChild(frag);
+      buildLegend(container);
+      scrollToEnd();
+
+      // LaTeX -> KaTeX (fall back to the raw source text). Overflowing display
+      // math is re-rendered as multiple aligned lines; if that cannot fit it
+      // keeps the horizontal-scroll fallback.
+      var latexNodes = container.querySelectorAll(".block--latex");
+      Array.prototype.forEach.call(latexNodes, function (node) {
+        var display = node.getAttribute("data-display") === "true";
+        var linesAttr = node.getAttribute("data-lines");
+        var tex = node.getAttribute("data-tex");
+        if (tex == null) tex = node.textContent;
+
+        if (!(window.katex && typeof window.katex.render === "function")) {
+          node.textContent = tex;
+          return;
+        }
+
+        // Hand-authored multi-line math: render the given lines directly.
+        if (linesAttr) {
+          var lines = null;
+          try { lines = JSON.parse(linesAttr); } catch (e) { lines = null; }
+          if (lines && lines.length) {
+            var joined = "\\begin{aligned}" + lines.join("\\\\ ") + "\\end{aligned}";
+            if (katexRender(node, joined, display)) return;
+          }
+          node.textContent = tex;
+          return;
+        }
+
+        if (!katexRender(node, tex, display)) { node.textContent = tex; return; }
+        if (latexOverflows(node)) autoWrapLatex(node, tex, display);
+      });
+      scrollToEnd();
+
+      // Mermaid -> diagrams (leave the raw text if unavailable).
+      var mermaidNodes = container.querySelectorAll(".block--mermaid");
+      if (mermaidNodes.length && window.mermaid && typeof window.mermaid.run === "function") {
+        try {
+          window.mermaid.initialize({ startOnLoad: false, theme: "dark" });
+          var done = window.mermaid.run({ nodes: Array.prototype.slice.call(mermaidNodes) });
+          // Diagrams grow the thread asynchronously; re-pin to the end after.
+          if (done && typeof done.then === "function") done.then(scrollToEnd, function () {});
+        } catch (err) {
+          /* leave raw text */
+        }
+      }
+    });
+  </script>
+
+  <script>
+    // Minimal interactivity only: mobile drawer toggle.
+    (function () {
+      var app = document.getElementById('app');
+      var menuBtn = document.getElementById('menuBtn');
+      var closeBtn = document.getElementById('sidebarClose');
+      var scrim = document.getElementById('scrim');
+
+      function openDrawer() {
+        app.classList.add('drawer-open');
+        scrim.hidden = false;
+        menuBtn.setAttribute('aria-expanded', 'true');
+      }
+      function closeDrawer() {
+        app.classList.remove('drawer-open');
+        scrim.hidden = true;
+        menuBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      menuBtn.addEventListener('click', function () {
+        app.classList.contains('drawer-open') ? closeDrawer() : openDrawer();
+      });
+      closeBtn.addEventListener('click', closeDrawer);
+      scrim.addEventListener('click', closeDrawer);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeDrawer();
+      });
+
+      // Composer: the send control reads as its action — "Submit", or "Stop"
+      // while a turn is running. The page is static, so the toggle is the whole
+      // behaviour; there is no request behind it.
+      var composer = document.getElementById('composer');
+      var sendBtn = document.getElementById('sendBtn');
+      if (composer && sendBtn) {
+        var running = false;
+        var setRunning = function (on) {
+          running = on;
+          sendBtn.textContent = on ? 'Stop' : 'Submit';
+          sendBtn.setAttribute('aria-label', on ? 'Stop' : 'Submit message');
+          composer.classList.toggle('is-running', on);
+        };
+        composer.addEventListener('submit', function (e) {
+          e.preventDefault();
+          setRunning(!running);
+        });
+      }
+    })();
+  </script>
+  <audio id="remoteAudio" autoplay playsinline></audio>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const toggleBtn = $('toggle');
+      const pill = $('pill');
+      const stateText = $('stateText');
+      const btnLabel = $('btnLabel');
+      const btnHint = $('btnHint');
+      const btnIcon = $('btnIcon');
+      const agentMeta = $('agentMeta');
+      const transportMeta = $('transportMeta');
+      const message = $('message');
+      const remoteAudio = $('remoteAudio');
+      const audioSelect = $('audioSelect');
+
+      let listening = false;
+      let serverState = 'stopped';
+      let busy = false;
+      let audioMode = null;
+      let audioConnecting = false;
+      let mediaStream = null;
+      let audioSender = null;
+      let pc = null;
+      let pollTimer = null;
+      let switchChain = Promise.resolve();
+      let deviceRefreshTimer = null;
+      let lastInputSignature = '';
+      let audioInputs = [];
+      let wantAudio = false;
+      let reconnectTimer = null;
+      let reconnectAttempts = 0;
+      // WebView-side audio keep-alive. Android freezes a page whose audio
+      // session is idle even under a foreground service; a continuous
+      // near-silent WebAudio node keeps the page's audio session (and so the
+      // microphone + WebRTC media path) alive with the screen off.
+      let keepAliveCtx = null;
+      let keepAliveSource = null;
+
+      // Stable per-install id so the server can resume the same warm audio
+      // session after the socket drops (screen off, network blip, reload).
+      const CLIENT_ID_KEY = 'voiceClientId';
+      function getClientId() {
+        try {
+          let id = localStorage.getItem(CLIENT_ID_KEY);
+          if (!id) {
+            id = (window.crypto && crypto.randomUUID)
+              ? crypto.randomUUID()
+              : ('c-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+            localStorage.setItem(CLIENT_ID_KEY, id);
+          }
+          return id;
+        } catch (_) {
+          return 'c-' + Date.now();
+        }
+      }
+      const clientId = getClientId();
+
+      // Start (and keep resumed) a near-silent looping WebAudio source. Must be
+      // called from a user gesture the first time so the AudioContext is
+      // allowed to run; afterwards it is idempotent. Amplitude is ~1e-4, so it
+      // is inaudible but non-zero (browsers/OEMs may suspend truly silent audio).
+      function startPageKeepAlive() {
+        try {
+          if (!keepAliveCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            const ctx = new Ctx();
+            const frames = Math.max(1, Math.floor(ctx.sampleRate));
+            const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < frames; i++) {
+              data[i] = Math.sin((2 * Math.PI * 40 * i) / ctx.sampleRate) * 0.0001;
+            }
+            const source = ctx.createBufferSource();
+            source.buffer = buffer;
+            source.loop = true;
+            const gain = ctx.createGain();
+            gain.gain.value = 1;
+            source.connect(gain);
+            gain.connect(ctx.destination);
+            source.start(0);
+            keepAliveCtx = ctx;
+            keepAliveSource = source;
+          }
+          if (keepAliveCtx && keepAliveCtx.state === 'suspended') {
+            keepAliveCtx.resume().catch(() => {});
+          }
+        } catch (_) {
+          // Audio keep-alive is best-effort; the native service is the primary
+          // mechanism and the page still works without this.
+        }
+      }
+
+      const setMessage = (text, isError = false) => {
+        message.textContent = text || '';
+        message.classList.toggle('error', !!isError);
+      };
+
+      const updateUi = () => {
+        const on = listening;
+        toggleBtn.classList.toggle('listening', on);
+        toggleBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        pill.classList.toggle('on', on);
+        pill.classList.toggle('busy', busy || serverState === 'starting');
+        if (busy) {
+          stateText.textContent = 'Working…';
+        } else if (on) {
+          stateText.textContent = 'Listening';
+        } else {
+          stateText.textContent = serverState === 'starting' ? 'Starting…' : 'Not listening';
+        }
+        // The control reads as its action: a short word, not a mic glyph.
+        btnIcon.textContent = on ? '🔊' : '🎙️';
+        btnLabel.textContent = busy ? 'Working' : (on ? 'Listening' : 'Listen');
+        btnHint.textContent = busy ? '' : (on ? 'Tap to stop' : 'Tap to start');
+        toggleBtn.setAttribute('aria-label', busy ? 'Working' : (on ? 'Listening' : 'Listen'));
+        toggleBtn.disabled = busy;
+        const agentLabels = { listening: 'Listening', paused: 'Paused', stopped: 'Stopped', starting: 'Starting' };
+        agentMeta.textContent = agentLabels[serverState] || serverState || '—';
+        transportMeta.textContent = on ? (audioMode ? audioMode : (audioConnecting ? 'Connecting…' : 'Tap to connect')) : 'Off';
+      };
+
+      const applyServerStatus = (st) => {
+        const wasListening = listening;
+        serverState = st.state || 'stopped';
+        listening = !!st.listening && serverState === 'listening';
+        if (wasListening && !listening) stopAudio();
+        updateUi();
+      };
+
+      async function fetchStatus() {
+        try {
+          const res = await fetch('/api/status', { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const st = await res.json();
+          if (!busy) applyServerStatus(st);
+          return st;
+        } catch (err) {
+          agentMeta.textContent = 'Unreachable';
+          setMessage('Cannot reach Mac 1: ' + err.message, true);
+          return null;
+        }
+      }
+
+      // Android Chrome routes WebRTC audio by whichever audioinput device is
+      // selected: "Bluetooth headset" uses the headset, "Speakerphone" uses the
+      // loudspeaker, and the phone default can fall back to the earpiece.
+      function audioInputDevices(devices) {
+        const inputs = [];
+        const seen = new Set();
+        for (const device of devices) {
+          if (device.kind === 'audioinput' && device.deviceId && !seen.has(device.deviceId)) {
+            seen.add(device.deviceId);
+            inputs.push(device);
+          }
+        }
+        return inputs;
+      }
+
+      function isEarpieceLabel(label) {
+        return /(earpiece|ear[\s-]?piece|handset|receiver)/i.test(label || '');
+      }
+
+      function isSpeakerLabel(label) {
+        return /(speakerphone|speaker|loudspeaker)/i.test(label || '');
+      }
+
+      function isBluetoothLabel(label) {
+        if (isEarpieceLabel(label) || isSpeakerLabel(label)) return false;
+        return /(bluetooth|headset|headphone|earbud|airpod|buds|hands.?free|wireless)/i.test(label || '');
+      }
+
+      function isInternalLabel(label) {
+        return (
+          isEarpieceLabel(label) ||
+          isSpeakerLabel(label) ||
+          /(built[- ]?in|phone|system|default|microphone|\bmic\b)/i.test(label || '')
+        );
+      }
+
+      function pickAutoDevice(devices) {
+        const physical = devices.filter((d) => d.deviceId !== 'default' && d.deviceId !== 'communications');
+        const pool = physical.length ? physical : devices;
+        return (
+          pool.find((d) => isBluetoothLabel(d.label)) ||
+          pool.find((d) => d.label && !isInternalLabel(d.label)) ||
+          pool.find((d) => isSpeakerLabel(d.label)) ||
+          null
+        );
+      }
+
+      function fillAudioSelect(devices) {
+        const current = audioSelect.value;
+        audioSelect.innerHTML = '';
+        const auto = document.createElement('option');
+        auto.value = '';
+        auto.textContent = 'Auto — Bluetooth, otherwise loudspeaker';
+        audioSelect.appendChild(auto);
+        const physical = devices.filter((d) => d.deviceId !== 'default' && d.deviceId !== 'communications');
+        const options = physical.length ? physical : devices;
+        options.forEach((device, index) => {
+          const option = document.createElement('option');
+          option.value = device.deviceId;
+          option.textContent = device.label || `Audio device ${index + 1}`;
+          audioSelect.appendChild(option);
+        });
+        const stillThere = !!current && devices.some((d) => d.deviceId === current);
+        audioSelect.value = stillThere ? current : '';
+        return { reset: !!current && !stillThere };
+      }
+
+      async function refreshDevices() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return null;
+        let devices;
+        try {
+          devices = await navigator.mediaDevices.enumerateDevices();
+        } catch (_) {
+          return null;
+        }
+        const inputs = audioInputDevices(devices);
+        audioInputs = inputs;
+        const result = fillAudioSelect(inputs);
+        const signature = inputs
+          .map((d) => `${d.deviceId}:${d.label}`)
+          .sort()
+          .join('|');
+        const changed = signature !== lastInputSignature;
+        lastInputSignature = signature;
+        return { inputs, changed, reset: result.reset };
+      }
+
+      function trackDeviceId(track) {
+        try {
+          const settings = track && track.getSettings ? track.getSettings() : null;
+          return settings && settings.deviceId ? settings.deviceId : '';
+        } catch (_) {
+          return '';
+        }
+      }
+
+      async function openMic(deviceId) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('Microphone API requires HTTPS');
+        }
+        const audio = {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: { ideal: 1 }
+        };
+        if (deviceId) audio.deviceId = { exact: deviceId };
+        return navigator.mediaDevices.getUserMedia({ audio, video: false });
+      }
+
+      function stopStream(stream) {
+        if (!stream) return;
+        for (const track of stream.getTracks()) {
+          track.onended = null;
+          try { track.stop(); } catch (_) {}
+        }
+      }
+
+      async function acquireAudio() {
+        const explicitId = audioSelect.value;
+        let deviceId = explicitId;
+        if (!deviceId) {
+          const preferred = pickAutoDevice(audioInputs);
+          if (preferred) deviceId = preferred.deviceId;
+        }
+        if (deviceId) {
+          try {
+            return await openMic(deviceId);
+          } catch (err) {
+            if (explicitId) {
+              audioSelect.value = '';
+              setMessage('Selected audio device unavailable; using phone default.', true);
+            }
+          }
+        }
+        return openMic('');
+      }
+
+      function closePeerConnection() {
+        if (pc) {
+          const conn = pc;
+          pc = null;
+          audioSender = null;
+          try {
+            conn.onconnectionstatechange = null;
+            conn.oniceconnectionstatechange = null;
+            conn.ontrack = null;
+            conn.close();
+          } catch (_) {}
+        }
+        if (remoteAudio) {
+          try { remoteAudio.pause(); } catch (_) {}
+          try { remoteAudio.srcObject = null; } catch (_) {}
+        }
+      }
+
+      function teardownAudio() {
+        closePeerConnection();
+        stopStream(mediaStream);
+        mediaStream = null;
+        audioMode = null;
+        audioConnecting = false;
+        updateUi();
+      }
+
+      function cancelReconnect() {
+        if (reconnectTimer) {
+          clearTimeout(reconnectTimer);
+          reconnectTimer = null;
+        }
+      }
+
+      function stopAudio() {
+        wantAudio = false;
+        reconnectAttempts = 0;
+        cancelReconnect();
+        teardownAudio();
+      }
+
+      // Rebuild the audio link after a drop. `delay === 0` reconnects at once
+      // (e.g. when the page becomes visible again); `delay === null` uses
+      // exponential backoff.
+      function scheduleReconnect(delay) {
+        if (!wantAudio || !listening) return;
+        if (reconnectTimer) return;
+        const wait = (delay === null || delay === undefined)
+          ? Math.min(15000, 1000 * Math.pow(2, Math.max(0, reconnectAttempts)))
+          : delay;
+        reconnectTimer = setTimeout(async () => {
+          reconnectTimer = null;
+          if (!wantAudio || !listening) return;
+          if (audioMode === 'WebRTC' || audioConnecting) return;
+          reconnectAttempts += 1;
+          if (reconnectAttempts > 8) {
+            setMessage('Audio link lost. Tap the button to reconnect.', true);
+            return;
+          }
+          setMessage('Reconnecting audio…');
+          await connectAudio();
+        }, wait);
+      }
+
+      async function switchAudioDevice() {
+        if (!pc || audioMode !== 'WebRTC' || !listening || !audioSender) return;
+        const oldStream = mediaStream;
+        const oldTrack = oldStream ? oldStream.getAudioTracks()[0] : null;
+        const oldId = trackDeviceId(oldTrack);
+        let stream;
+        try {
+          stream = await acquireAudio();
+        } catch (err) {
+          setMessage('Audio device unavailable: ' + err.message, true);
+          return;
+        }
+        if (!pc || audioMode !== 'WebRTC' || !listening || !audioSender) {
+          stopStream(stream);
+          return;
+        }
+        const newTrack = stream.getAudioTracks()[0];
+        if (!newTrack) {
+          stopStream(stream);
+          return;
+        }
+        const newId = trackDeviceId(newTrack);
+        if (oldTrack && oldId && newId && oldId === newId) {
+          stopStream(stream);
+          return;
+        }
+        try {
+          await audioSender.replaceTrack(newTrack);
+        } catch (err) {
+          stopStream(stream);
+          setMessage('Audio device switch failed: ' + err.message, true);
+          return;
+        }
+        mediaStream = stream;
+        stopStream(oldStream);
+        newTrack.onended = () => scheduleDeviceRefresh(true);
+        await refreshDevices();
+      }
+
+      function queueDeviceSwitch() {
+        switchChain = switchChain
+          .then(() => switchAudioDevice())
+          .catch((err) => setMessage('Audio device switch failed: ' + err.message, true));
+        return switchChain;
+      }
+
+      function scheduleDeviceRefresh(immediate = false) {
+        if (deviceRefreshTimer) clearTimeout(deviceRefreshTimer);
+        deviceRefreshTimer = setTimeout(async () => {
+          deviceRefreshTimer = null;
+          const info = await refreshDevices();
+          if (!info) return;
+          if (listening && audioMode === 'WebRTC') {
+            if (info.reset || (audioSelect.value === '' && info.changed)) {
+              queueDeviceSwitch();
+            }
+          }
+        }, immediate ? 0 : 350);
+      }
+
+      function waitForIceGathering(conn, timeoutMs = 2000) {
+        if (conn.iceGatheringState === 'complete') return Promise.resolve();
+        return new Promise((resolve) => {
+          const timer = setTimeout(finish, timeoutMs);
+          function finish() {
+            clearTimeout(timer);
+            conn.removeEventListener('icegatheringstatechange', onChange);
+            resolve();
+          }
+          function onChange() {
+            if (conn.iceGatheringState === 'complete') finish();
+          }
+          conn.addEventListener('icegatheringstatechange', onChange);
+        });
+      }
+
+      function waitForConnected(conn, timeoutMs = 15000) {
+        return new Promise((resolve, reject) => {
+          let timer = null;
+          const cleanup = () => {
+            if (timer) clearTimeout(timer);
+            conn.removeEventListener('connectionstatechange', check);
+            conn.removeEventListener('iceconnectionstatechange', check);
+          };
+          const check = () => {
+            const ice = conn.iceConnectionState;
+            const state = conn.connectionState;
+            if (state === 'connected' || ice === 'connected' || ice === 'completed') {
+              cleanup();
+              resolve();
+            } else if (state === 'failed' || state === 'closed' || ice === 'failed' || ice === 'closed') {
+              cleanup();
+              reject(new Error('WebRTC transport ' + (state === 'failed' ? 'failed' : (ice || state))));
+            }
+          };
+          timer = setTimeout(() => {
+            cleanup();
+            reject(new Error('WebRTC connection timed out'));
+          }, timeoutMs);
+          conn.addEventListener('connectionstatechange', check);
+          conn.addEventListener('iceconnectionstatechange', check);
+          check();
+        });
+      }
+
+      async function startWebRTC() {
+        if (typeof RTCPeerConnection === 'undefined') {
+          throw new Error('WebRTC is not available in this browser');
+        }
+        const conn = new RTCPeerConnection({ iceServers: [] });
+        pc = conn;
+        const track = mediaStream && mediaStream.getAudioTracks()[0];
+        if (!track) throw new Error('No microphone track');
+        audioSender = conn.addTrack(track, mediaStream);
+
+        conn.ontrack = (event) => {
+          if (pc !== conn) return;
+          const stream = (event.streams && event.streams[0]) || new MediaStream([event.track]);
+          remoteAudio.srcObject = stream;
+          remoteAudio.muted = false;
+          remoteAudio.volume = 1;
+          const playPromise = remoteAudio.play();
+          if (playPromise && playPromise.catch) {
+            playPromise.catch((err) => {
+              setMessage('Audio playback blocked: ' + err.message + '. Tap the page to allow sound.', true);
+            });
+          }
+        };
+        let dropTimer = null;
+        conn.onconnectionstatechange = () => {
+          if (pc !== conn) return;
+          const state = conn.connectionState;
+          if (state === 'connected') {
+            if (dropTimer) { clearTimeout(dropTimer); dropTimer = null; }
+            return;
+          }
+          if (state === 'disconnected') {
+            // Often transient; wait a moment before rebuilding.
+            if (!dropTimer) {
+              dropTimer = setTimeout(() => {
+                dropTimer = null;
+                if (pc !== conn || conn.connectionState === 'connected') return;
+                audioMode = null;
+                updateUi();
+                scheduleReconnect(null);
+              }, 3000);
+            }
+            return;
+          }
+          if (state === 'failed' || state === 'closed') {
+            if (audioMode === 'WebRTC' || audioConnecting) {
+              audioMode = null;
+              updateUi();
+              scheduleReconnect(null);
+            }
+          }
+        };
+
+        const offer = await conn.createOffer();
+        await conn.setLocalDescription(offer);
+        await waitForIceGathering(conn, 2000);
+        if (pc !== conn) throw new Error('Connection cancelled');
+        const local = conn.localDescription;
+        if (!local) throw new Error('No local WebRTC description');
+        const res = await fetch('/api/offer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sdp: local.sdp, type: local.type, client_id: clientId })
+        });
+        if (!res.ok) {
+          let detail = '';
+          try { const j = await res.json(); detail = j.detail || j.error || ''; } catch (_) {}
+          throw new Error('WebRTC offer failed: HTTP ' + res.status + (detail ? ' (' + detail + ')' : ''));
+        }
+        const answer = await res.json();
+        await conn.setRemoteDescription({ type: 'answer', sdp: answer.sdp });
+        await waitForConnected(conn, 15000);
+        if (pc !== conn) throw new Error('Connection cancelled');
+        audioConnecting = false;
+        audioMode = 'WebRTC';
+        reconnectAttempts = 0;
+        setMessage(answer.resumed ? 'Resumed audio session' : 'Audio over WebRTC');
+        updateUi();
+        refreshDevices().catch(() => {});
+      }
+
+      async function applyPreferredBeforeConnect() {
+        if (audioSelect.value) return;
+        const preferred = pickAutoDevice(audioInputs);
+        if (!preferred || !preferred.deviceId) return;
+        const track = mediaStream && mediaStream.getAudioTracks()[0];
+        if (!track || trackDeviceId(track) === preferred.deviceId) return;
+        let stream;
+        try {
+          stream = await openMic(preferred.deviceId);
+        } catch (_) {
+          return;
+        }
+        const newTrack = stream.getAudioTracks()[0];
+        if (!newTrack) {
+          stopStream(stream);
+          return;
+        }
+        const oldStream = mediaStream;
+        mediaStream = stream;
+        stopStream(oldStream);
+      }
+
+      async function connectAudio() {
+        audioConnecting = true;
+        updateUi();
+        setMessage('Requesting microphone…');
+        await refreshDevices();
+        try {
+          mediaStream = await acquireAudio();
+        } catch (err) {
+          setMessage('Microphone unavailable: ' + err.message, true);
+          stopAudio();
+          return;
+        }
+        await refreshDevices();
+        await applyPreferredBeforeConnect();
+        const track = mediaStream.getAudioTracks()[0];
+        if (track) track.onended = () => scheduleDeviceRefresh(true);
+        try {
+          setMessage('Connecting WebRTC…');
+          await startWebRTC();
+          reconnectAttempts = 0;
+        } catch (err) {
+          teardownAudio();
+          setMessage('Audio connection failed: ' + err.message, true);
+          scheduleReconnect(null);
+        }
+      }
+
+      async function startAudio() {
+        wantAudio = true;
+        reconnectAttempts = 0;
+        await connectAudio();
+      }
+
+      async function handleToggle() {
+        if (busy) return;
+        busy = true;
+        updateUi();
+        setMessage('');
+        try {
+          if (listening) {
+            if (!audioMode && !audioConnecting) {
+              await startAudio();
+              return;
+            }
+            stopAudio();
+            const res = await fetch('/api/toggle', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ listening: false })
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const st = await res.json();
+            applyServerStatus(st);
+            setMessage('Stopped listening');
+          } else {
+            const res = await fetch('/api/toggle', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ listening: true })
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            let st = await res.json();
+            let tries = 0;
+            while (st.state === 'starting' && tries < 15) {
+              await new Promise(r => setTimeout(r, 300));
+              st = await (await fetch('/api/status', { cache: 'no-store' })).json();
+              tries++;
+            }
+            applyServerStatus(st);
+            if (!st.listening) {
+              setMessage('Agent did not start (' + (st.label || st.state) + ')', true);
+              busy = false;
+              updateUi();
+              return;
+            }
+            busy = false;
+            updateUi();
+            await startAudio();
+            busy = false;
+            updateUi();
+            return;
+          }
+        } catch (err) {
+          setMessage('Control failed: ' + err.message, true);
+        } finally {
+          busy = false;
+          updateUi();
+        }
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        startPageKeepAlive();
+        handleToggle();
+      });
+      const refreshBtn = $('refresh');
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', async () => {
+          if (busy) return;
+          busy = true;
+          updateUi();
+          setMessage('Refreshing session…');
+          try {
+            const res = await fetch('/api/refresh', { method: 'POST' });
+            const data = await res.json();
+            if (data && data.ok) {
+              setMessage('New session ' + data.new + ' — ' + data.messages + ' messages summarized');
+            } else {
+              setMessage('Refresh failed: ' + ((data && data.error) || 'unknown'), true);
+            }
+          } catch (err) {
+            setMessage('Refresh failed: ' + err.message, true);
+          } finally {
+            busy = false;
+            updateUi();
+          }
+        });
+      }
+      audioSelect.addEventListener('change', () => {
+        if (listening && audioMode === 'WebRTC' && !audioConnecting) queueDeviceSwitch();
+      });
+      if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+        navigator.mediaDevices.addEventListener('devicechange', () => scheduleDeviceRefresh(false));
+      }
+      document.addEventListener('click', () => {
+        startPageKeepAlive();
+        if (remoteAudio && remoteAudio.srcObject) {
+          const playPromise = remoteAudio.play();
+          if (playPromise && playPromise.catch) playPromise.catch(() => {});
+        }
+      }, { passive: true });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          startPageKeepAlive();
+          fetchStatus();
+          scheduleDeviceRefresh(true);
+          if (wantAudio && listening && !audioMode && !audioConnecting) scheduleReconnect(0);
+        }
+      });
+      window.addEventListener('online', () => {
+        if (wantAudio && listening && !audioMode && !audioConnecting) scheduleReconnect(0);
+      });
+
+      async function poll() {
+        await fetchStatus();
+      }
+      fetchStatus();
+      refreshDevices().catch(() => {});
+      pollTimer = setInterval(poll, 2000);
+      updateUi();
+    })();
+  </script>
+  <script>
+    // Additive only: pulse the status dot while the agent is speaking.
+    // Does not touch the voice client script above.
+    (function () {
+      var audio = document.getElementById("remoteAudio");
+      var pill = document.getElementById("pill");
+      if (!audio || !pill) return;
+      var set = function (on) { pill.classList.toggle("speaking", on); };
+      audio.addEventListener("playing", function () { set(true); });
+      audio.addEventListener("pause", function () { set(false); });
+      audio.addEventListener("ended", function () { set(false); });
+      audio.addEventListener("emptied", function () { set(false); });
+    })();
+  </script>
+</body>
+</html>

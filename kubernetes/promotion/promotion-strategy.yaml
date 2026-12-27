@@ -20,3 +20,27 @@ spec:
       branch: staging
     - autoMerge: false
       branch: production
+
+---
+apiVersion: promoter.argoproj.io/v1alpha1
+kind: PromotionStrategy
+metadata:
+  name: wren
+  namespace: promoter-system
+spec:
+  activePath: applications/wren on-prem
+  orderCommitStatusRef:
+    group: promoter.argoproj.io
+    kind: DependentsSuccessfulCommitStatus
+    name: wren
+  activeCommitStatuses:
+    - key: wren-health
+  gitRepositoryRef:
+    name: kubernetes
+  environments:
+    - autoMerge: true
+      branch: development
+    - autoMerge: true
+      branch: staging
+    - autoMerge: false
+      branch: production

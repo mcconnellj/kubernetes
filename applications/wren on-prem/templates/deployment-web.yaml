@@ -9,7 +9,7 @@ metadata:
 spec:
   replicas: {{ .Values.web.replicas }}
   strategy:
-    type: RollingUpdate
+    type: Recreate
   selector:
     matchLabels:
       {{- include "wren.selectorLabels" . | nindent 6 }}
@@ -22,54 +22,101 @@ spec:
     spec:
       securityContext:
         runAsNonRoot: true
-        runAsUser: 101
-        fsGroup: 101
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
       containers:
         - name: web
           image: {{ printf "%s:%s" .Values.image.repository .Values.image.tag }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          workingDir: /app
+          # Serves the Wren UI + /api and proxies /api/offer and /ws to the
+          # voice agent running on the Mac host.
+          command: ["python", "control_server.py"]
+          env:
+            - name: HOME
+              value: /state
+            - name: VOICE_DIR
+              value: /state/voice
+            - name: VOICE_CONTROL_HOST
+              value: "0.0.0.0"
+            - name: VOICE_CONTROL_PORT
+              value: {{ .Values.web.port | quote }}
+            # TLS is terminated by the shared Gateway; the pod speaks plain HTTP.
+            - name: VOICE_CONTROL_TLS
+              value: "0"
+            # Host voice agent (voice_agent.py) reached through the Colima VM
+            # host gateway; override hostAudio.* in values for another host.
+            - name: VOICE_AUDIO_HTTP
+              value: {{ printf "http://%s:%v" .Values.hostAudio.host .Values.hostAudio.port | quote }}
+            - name: VOICE_AUDIO_WS
+              value: {{ printf "ws://%s:%v/ws" .Values.hostAudio.host .Values.hostAudio.port | quote }}
+            # The host's voice-agent-control.sh (launchctl/osascript) does not
+            # exist in the pod. This keeps /api/status in the shape the UI
+            # expects and stubs toggle/refresh as no-ops. See README.md.
+            - name: VOICE_AGENT_CONTROL
+              value: disabled
+            - name: VOICE_OPENCODE_URL
+              value: {{ .Values.opencode.url | quote }}
+            - name: VOICE_OPENCODE_DIRECTORY
+              value: {{ .Values.opencode.directory | quote }}
+            - name: VOICE_OPENCODE_MODEL
+              value: {{ .Values.opencode.model | quote }}
           ports:
             - name: web
               containerPort: {{ .Values.web.port }}
           readinessProbe:
             httpGet:
-              path: /
+              path: /healthz
               port: web
-            initialDelaySeconds: 3
+            initialDelaySeconds: 5
             periodSeconds: 10
           livenessProbe:
             httpGet:
-              path: /
+              path: /healthz
               port: web
-            initialDelaySeconds: 10
+            initialDelaySeconds: 15
             periodSeconds: 30
           resources:
             {{- toYaml .Values.web.resources | nindent 12 }}
           volumeMounts:
-            # The two static assets, mounted over nginx's default document root.
+            # Writable state/home for session metadata and scratch space.
+            - name: state
+              mountPath: /state
+            - name: tmp
+              mountPath: /tmp
+            # UI assets and server code, mounted over the image copies so they
+            # can change without rebuilding the image.
             - name: web
-              mountPath: /usr/share/nginx/html/index.html
+              mountPath: /app/index.html
               subPath: index.html
               readOnly: true
             - name: web
-              mountPath: /usr/share/nginx/html/styles.css
+              mountPath: /app/styles.css
               subPath: styles.css
               readOnly: true
-            # Writable scratch paths for the read-only root filesystem.
-            - name: cache
-              mountPath: /var/cache/nginx
-            - name: tmp
-              mountPath: /tmp
+            - name: web
+              mountPath: /app/blocks.css
+              subPath: blocks.css
+              readOnly: true
+            - name: web
+              mountPath: /app/voice-panel.css
+              subPath: voice-panel.css
+              readOnly: true
+            - name: web
+              mountPath: /app/control_server.py
+              subPath: control_server.py
+              readOnly: true
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
       volumes:
-        - name: web
-          configMap:
-            name: wren-config
-        - name: cache
+        - name: state
           emptyDir: {}
         - name: tmp
           emptyDir: {}
+        - name: web
+          configMap:
+            name: wren-config

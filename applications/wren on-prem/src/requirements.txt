@@ -1,0 +1,3 @@
+# Direct runtime dependency for the Wren control daemon (Python 3.12).
+# Mirrors the aiohttp pin used by applications/voice on-prem/src/requirements.txt.
+aiohttp==3.14.5
