@@ -29,17 +29,22 @@ spec:
           #   development / staging / production     -> active targets
           #   development-next / ...                 -> hydration staging (ignored)
           #   main                                   -> ignored
+          #
+          # TEMPORARY (2026-12-26): deploy development only while the catalog
+          # is cleaned up (traefik, istiod and loki disabled; staging and
+          # production workloads removed). Restore the staging and production
+          # entries below once the development catalog is healthy again.
           - list:
               elements:
                 - environment: development
                   syncBranch: development
                   hydrateBranch: development-next
-                - environment: staging
-                  syncBranch: staging
-                  hydrateBranch: staging-next
-                - environment: production
-                  syncBranch: production
-                  hydrateBranch: production-next
+                # - environment: staging
+                #   syncBranch: staging
+                #   hydrateBranch: staging-next
+                # - environment: production
+                #   syncBranch: production
+                #   hydrateBranch: production-next
   template:
     metadata:
       name: '{{.app}}-{{.environment}}'
