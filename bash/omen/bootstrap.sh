@@ -33,8 +33,15 @@ directly; on macOS it is installed inside the Colima VM named by COLIMA_PROFILE
 (default "rke2") because RKE2 is Linux-only.
 
 Environment:
-  COLIMA_PROFILE  Colima profile to use on macOS (default: rke2).
-  -h, --help      Show this help.
+  COLIMA_PROFILE                      Colima profile to use on macOS (default: rke2).
+  GITHUB_APP_ID_FILE                  Optional protected file with the GitHub App ID.
+  GITHUB_APP_INSTALLATION_ID_FILE     Optional protected file with the GitHub App installation ID.
+  GITHUB_APP_PRIVATE_KEY_FILE         Optional protected file with the GitHub App private key.
+                                      When all three GitHub App files are readable, the
+                                      Argo CD repository secrets and the Promoter GitHub App
+                                      secret are created; otherwise they are skipped with a
+                                      warning and write-back/promoter features may not work.
+  -h, --help                          Show this help.
 USAGE
 }
 
@@ -56,21 +63,31 @@ require_command() {
 require_command kubectl
 require_command helm
 
-require_secret_file() {
+# The GitHub App credential files are optional. The bootstrap still installs
+# Argo CD and GitOps Promoter without them, but the repository write-back and
+# promoter credentials are skipped, so those features may not work.
+GITHUB_APP_CREDENTIALS_READY=true
+
+require_optional_secret_file() {
   local name="$1"
   local path="${!name:-}"
   [[ -n "${path}" && -r "${path}" ]] || {
-    echo_error "Required protected secret file is not readable: ${name}"
-    exit 1
+    echo_error "Optional protected secret file is not readable: ${name}"
+    return 1
   }
 }
 
-require_secret_file GITHUB_APP_ID_FILE
-require_secret_file GITHUB_APP_INSTALLATION_ID_FILE
-require_secret_file GITHUB_APP_PRIVATE_KEY_FILE
-GITHUB_APP_ID=$(<"${GITHUB_APP_ID_FILE}")
-GITHUB_APP_INSTALLATION_ID=$(<"${GITHUB_APP_INSTALLATION_ID_FILE}")
-GITHUB_APP_PRIVATE_KEY=$(<"${GITHUB_APP_PRIVATE_KEY_FILE}")
+require_optional_secret_file GITHUB_APP_ID_FILE || GITHUB_APP_CREDENTIALS_READY=false
+require_optional_secret_file GITHUB_APP_INSTALLATION_ID_FILE || GITHUB_APP_CREDENTIALS_READY=false
+require_optional_secret_file GITHUB_APP_PRIVATE_KEY_FILE || GITHUB_APP_CREDENTIALS_READY=false
+
+if ${GITHUB_APP_CREDENTIALS_READY}; then
+  GITHUB_APP_ID=$(<"${GITHUB_APP_ID_FILE}")
+  GITHUB_APP_INSTALLATION_ID=$(<"${GITHUB_APP_INSTALLATION_ID_FILE}")
+  GITHUB_APP_PRIVATE_KEY=$(<"${GITHUB_APP_PRIVATE_KEY_FILE}")
+else
+  echo_error "GitHub App secrets will be skipped; write-back and promoter features may not work without them."
+fi
 
 RKE2_CONFIG="${SCRIPT_DIR}/rke2-config.yaml"
 CILIUM_MANIFEST="${REPOSITORY_ROOT}/kubernetes/bootstrap/rke2-cilium.yaml"
@@ -177,7 +194,9 @@ kubectl apply --server-side --force-conflicts -f \
   https://github.com/argoproj-labs/gitops-promoter/releases/download/v0.40.1/install-with-dashboard-cert-manager.yaml
 
 # Credentials are intentionally supplied through protected files and never
-# stored in Git. Secret values are sent over kubectl stdin, not argv.
+# stored in Git. Secret values are sent over kubectl stdin, not argv. When the
+# GitHub App files are unavailable, skip all three credentials Secrets.
+if ${GITHUB_APP_CREDENTIALS_READY}; then
 cat <<EOF | kubectl apply --server-side --force-conflicts -f -
 apiVersion: v1
 kind: Secret
@@ -225,6 +244,7 @@ stringData:
   githubAppPrivateKey: |
 $(printf '%s\n' "${GITHUB_APP_PRIVATE_KEY}" | sed 's/^/    /')
 EOF
+fi
 
 for manifest in \
   kubernetes/argocd/app-project.yaml \
