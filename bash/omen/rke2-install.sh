@@ -67,7 +67,7 @@ sysctl --system >/dev/null
 echo "[rke2] writing server config and Cilium bootstrap manifest"
 install -d -m 0755 /etc/rancher/rke2 "${RKE2_MANIFESTS_DIR}"
 install -m 0644 "${RKE2_CONFIG}" /etc/rancher/rke2/config.yaml
-install -m 0644 "${CILIUM_MANIFEST}" "${RKE2_MANIFESTS_DIR}/rke2-cilium.yaml"
+install -m 0644 "${CILIUM_MANIFEST}" "${RKE2_MANIFESTS_DIR}/cilium.yaml"
 
 echo "[rke2] installing RKE2 server (stable channel)"
 curl -sfL https://get.rke2.io | INSTALL_RKE2_CHANNEL=stable sh -

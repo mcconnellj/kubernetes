@@ -11,43 +11,45 @@ spec:
     - matrix:
         generators:
           # Application catalog: one config.json per application on main.
+          # The post-selector keeps only enabled entries (for example, voice
+          # stays in the repository with enabled: false and is not generated).
           - git:
               repoURL: https://github.com/mcconnellj/Kubernetes
               revision: main
               files:
                 - path: applications/*/config.json
+            selector:
+              matchExpressions:
+                - key: enabled
+                  operator: In
+                  values:
+                    - "true"
 
           # Environment dimension: the active environment branches only.
           #   development / staging / production     -> active targets
-          #   development-next / ...                 -> ignored (hydration staging)
+          #   development-next / ...                 -> hydration staging (ignored)
           #   main                                   -> ignored
-          - scmProvider:
-              github:
-                user: mcconnellj
-                allBranches: true
-              filters:
-                - repositoryMatch: '^Kubernetes$'
-                  branchMatch: '^(development|staging|production)$'
-              values:
-                environment: '{{ .branch }}'
-                syncBranch: '{{ .branch }}'
-                hydrateBranch: '{{ .branch }}-next'
-  selector:
-    matchExpressions:
-      - key: enabled
-        operator: In
-        values:
-          - "true"
+          - list:
+              elements:
+                - environment: development
+                  syncBranch: development
+                  hydrateBranch: development-next
+                - environment: staging
+                  syncBranch: staging
+                  hydrateBranch: staging-next
+                - environment: production
+                  syncBranch: production
+                  hydrateBranch: production-next
   template:
     metadata:
-      name: '{{.app}}-{{.values.environment}}'
+      name: '{{.app}}-{{.environment}}'
       namespace: argocd
       labels:
         app.kubernetes.io/managed-by: applicationset
         app.kubernetes.io/name: '{{.app}}'
         app.kubernetes.io/part-of: applications
         app-name: '{{.app}}'
-        environment: '{{.values.environment}}'
+        environment: '{{.environment}}'
     spec:
       project: app-project
       destination:
@@ -59,11 +61,10 @@ spec:
           path: '{{.source.path}}'
           targetRevision: main
         syncSource:
-          repoURL: https://github.com/mcconnellj/Kubernetes
-          targetBranch: '{{.values.syncBranch}}'
+          targetBranch: '{{.syncBranch}}'
           path: '{{.source.path}}'
         hydrateTo:
-          targetBranch: '{{.values.hydrateBranch}}'
+          targetBranch: '{{.hydrateBranch}}'
       syncPolicy:
         automated:
           prune: true

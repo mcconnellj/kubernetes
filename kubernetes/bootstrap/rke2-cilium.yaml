@@ -2,8 +2,10 @@
 #
 # NOTE: this is an RKE2 auto-apply manifest, not something to `kubectl apply` by
 # hand. bash/omen/rke2-install.sh copies it into RKE2's manifests directory
-# (/var/lib/rancher/rke2/server/manifests/) so RKE2's helm-controller installs
-# Cilium at cluster-build time.
+# (/var/lib/rancher/rke2/server/manifests/cilium.yaml) so RKE2's helm-controller
+# installs Cilium at cluster-build time. The destination filename deliberately
+# avoids RKE2's bundled rke2-cilium.yaml addon name, which RKE2 deletes on
+# startup when cni: none.
 #
 # RKE2 runs with `cni: none` (see bash/omen/rke2-config.yaml), so no CNI exists
 # at boot and the node cannot become Ready, nor can Argo CD (which runs as pods)

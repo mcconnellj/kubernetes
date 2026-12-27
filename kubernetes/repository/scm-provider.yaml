@@ -6,4 +6,9 @@ metadata:
 spec:
   secretRef:
     name: github-app
-  github: {}
+  github:
+    # Promoter v0.40.1 requires github.appID in the ScmProvider schema.
+    # 0 is a schema-valid placeholder for clusters bootstrapped without GitHub
+    # App credentials; bootstrap.sh patches this to GITHUB_APP_ID and
+    # GITHUB_APP_INSTALLATION_ID when the protected credential files exist.
+    appID: 0

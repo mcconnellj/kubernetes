@@ -157,6 +157,15 @@ esac
 
 echo_ok "RKE2 cluster ready"
 
+echo_header "Waiting for the Kubernetes API and node to become ready..."
+for _ in $(seq 1 120); do
+  if kubectl get --raw /readyz >/dev/null 2>&1; then
+    break
+  fi
+  sleep 2
+done
+kubectl wait --for=condition=Ready node --all --timeout=300s
+
 # The bootstrap boundary is deliberately explicit: these are the only
 # resources installed before Argo CD starts reconciling the repository.
 apply_manifest kubernetes/bootstrap/namespace.yaml
@@ -181,9 +190,9 @@ helm upgrade --install argocd argo/argo-cd \
   --namespace argocd \
   --create-namespace \
   --version 9.1.0 \
-  --set configs.params.server\.insecure=true \
-  --set configs.params.hydrator\.enabled=true \
-  --set configs.params.commit\.server=argocd-commit-server:8086 \
+  --set 'configs.params.server\.insecure=true' \
+  --set 'configs.params.hydrator\.enabled=true' \
+  --set 'configs.params.commit\.server=argocd-commit-server:8086' \
   --set commitServer.enabled=true
 wait_for_deployment argocd argocd-server
 
@@ -192,6 +201,29 @@ wait_for_deployment argocd argocd-server
 # to install Argo CD itself.
 kubectl apply --server-side --force-conflicts -f \
   https://github.com/argoproj-labs/gitops-promoter/releases/download/v0.40.1/install-with-dashboard-cert-manager.yaml
+
+echo_header "Waiting for GitOps Promoter CRDs to be established..."
+for crd in \
+  argocdcommitstatuses.promoter.argoproj.io \
+  changetransferpolicies.promoter.argoproj.io \
+  clusterscmproviders.promoter.argoproj.io \
+  commitstatuses.promoter.argoproj.io \
+  controllerconfigurations.promoter.argoproj.io \
+  dependentssuccessfulcommitstatuses.promoter.argoproj.io \
+  gitcommitstatuses.promoter.argoproj.io \
+  gitrepositories.promoter.argoproj.io \
+  promotionstrategies.promoter.argoproj.io \
+  pullrequests.promoter.argoproj.io \
+  revertcommits.promoter.argoproj.io \
+  scheduledcommitstatuses.promoter.argoproj.io \
+  scmproviders.promoter.argoproj.io \
+  timedcommitstatuses.promoter.argoproj.io \
+  webrequestcommitstatuses.promoter.argoproj.io; do
+  until kubectl get "crd/${crd}" >/dev/null 2>&1; do
+    sleep 2
+  done
+  kubectl wait --for=condition=Established --timeout=180s "crd/${crd}"
+done
 
 # Credentials are intentionally supplied through protected files and never
 # stored in Git. Secret values are sent over kubectl stdin, not argv. When the
@@ -260,6 +292,17 @@ for manifest in \
   kubernetes/promotion/promotion-strategy.yaml; do
   apply_manifest "${manifest}"
 done
+
+if ${GITHUB_APP_CREDENTIALS_READY}; then
+  if [[ "${GITHUB_APP_ID}" =~ ^[0-9]+$ && "${GITHUB_APP_INSTALLATION_ID}" =~ ^[0-9]+$ ]]; then
+    kubectl -n promoter-system patch scmprovider github --type=merge \
+      -p "{\"spec\":{\"github\":{\"appID\":${GITHUB_APP_ID},\"installationID\":${GITHUB_APP_INSTALLATION_ID}}}}"
+  else
+    echo_error "GitHub App ID/installation ID files must contain integers; leaving ScmProvider appID placeholder."
+  fi
+else
+  echo_error "Skipping Promoter ScmProvider credential binding; appID remains placeholder 0."
+fi
 
 echo
 echo_ok "Bootstrap complete"

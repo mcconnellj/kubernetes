@@ -13,13 +13,23 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: cert-manager
       server: https://kubernetes.default.svc
+    - namespace: core
+      server: https://kubernetes.default.svc
+    - namespace: data
+      server: https://kubernetes.default.svc
+    - namespace: edge
+      server: https://kubernetes.default.svc
     - namespace: gateway
       server: https://kubernetes.default.svc
     - namespace: homepage
       server: https://kubernetes.default.svc
+    - namespace: kube-system
+      server: https://kubernetes.default.svc
     - namespace: n8n
       server: https://kubernetes.default.svc
     - namespace: neo4j
+      server: https://kubernetes.default.svc
+    - namespace: tenant
       server: https://kubernetes.default.svc
     - namespace: traefik
       server: https://kubernetes.default.svc
