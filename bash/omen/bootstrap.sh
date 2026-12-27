@@ -199,8 +199,18 @@ wait_for_deployment argocd argocd-server
 # Install the platform controllers and initial ApplicationSet explicitly.
 # The ApplicationSet then owns application reconciliation; it is not needed
 # to install Argo CD itself.
-kubectl apply --server-side --force-conflicts -f \
-  https://github.com/argoproj-labs/gitops-promoter/releases/download/v0.40.1/install-with-dashboard-cert-manager.yaml
+PROMOTER_MANIFEST_URL="https://github.com/argoproj-labs/gitops-promoter/releases/download/v0.40.1/install-with-dashboard-cert-manager.yaml"
+
+# The release manifest contains CRDs and a ControllerConfiguration custom
+# resource in one stream. kubectl cannot resolve the custom resource until the
+# just-created CRDs are discoverable, so the first pass is allowed to fail on
+# that expected error; the CRDs are created before it is reached. The second
+# pass below runs strictly once every CRD is Established, so any real failure
+# still aborts the bootstrap.
+echo_header "Installing GitOps Promoter..."
+if ! kubectl apply --server-side --force-conflicts -f "${PROMOTER_MANIFEST_URL}"; then
+  echo_error "Initial Promoter apply returned an error (expected while new CRDs become discoverable); waiting for CRDs before retrying."
+fi
 
 echo_header "Waiting for GitOps Promoter CRDs to be established..."
 for crd in \
@@ -219,11 +229,23 @@ for crd in \
   scmproviders.promoter.argoproj.io \
   timedcommitstatuses.promoter.argoproj.io \
   webrequestcommitstatuses.promoter.argoproj.io; do
-  until kubectl get "crd/${crd}" >/dev/null 2>&1; do
+  crd_found=false
+  for _ in $(seq 1 90); do
+    if kubectl get "crd/${crd}" >/dev/null 2>&1; then
+      crd_found=true
+      break
+    fi
     sleep 2
   done
+  if ! ${crd_found}; then
+    echo_error "Timed out waiting for Promoter CRD to be created: ${crd}"
+    exit 1
+  fi
   kubectl wait --for=condition=Established --timeout=180s "crd/${crd}"
 done
+
+echo_header "Applying GitOps Promoter resources..."
+kubectl apply --server-side --force-conflicts -f "${PROMOTER_MANIFEST_URL}"
 
 # Credentials are intentionally supplied through protected files and never
 # stored in Git. Secret values are sent over kubectl stdin, not argv. When the
