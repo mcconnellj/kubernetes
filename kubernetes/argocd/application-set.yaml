@@ -18,6 +18,13 @@ spec:
               revision: main
               files:
                 - path: applications/*/config.json
+                # Skip anything disabled: an app folder or config file whose
+                # name ends in "disabled" is not generated (for example
+                # "applications/authentik on-prem-disabled/config.json").
+                - path: applications/*disabled/config.json
+                  exclude: true
+                - path: applications/*/config.json.disabled
+                  exclude: true
             selector:
               matchExpressions:
                 - key: enabled
