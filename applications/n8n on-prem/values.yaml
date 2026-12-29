@@ -1,1 +1,29 @@
-n8n: {}
+# Authoring values for the n8n application (wrapper around the
+# community-charts/n8n chart declared in Chart.yaml).
+#
+# n8n runs as a durable application on the RKE2 + Cilium cluster. State
+# (sqlite database, encryption material, workflows, credentials, executions)
+# lives on a PersistentVolumeClaim so it survives pod restarts and VM/reboot —
+# the old install used ephemeral container storage and lost everything on
+# reschedule. The Service stays ClusterIP-only; there is no ingress, so the UI
+# is reached with `kubectl -n n8n port-forward svc/n8n-development 5678:5678`.
+#
+# Everything below is nested under `n8n:` because that is the dependency name
+# in Chart.yaml.
+n8n:
+  # Durable state. mountPath defaults to /home/node/.n8n (n8n's data dir), so
+  # the sqlite database and the encryption key material live on the volume.
+  main:
+    persistence:
+      enabled: true
+      size: 8Gi
+      storageClass: local-path
+      accessMode: ReadWriteOnce
+
+  # The n8n encryption key is a credential, so it is NEVER stored in Git
+  # (repo convention: secrets are created out-of-band, see
+  # examples/encryption-key-secret.yaml.example). Referencing an existing
+  # Secret also stops the chart from generating a fresh random key on every
+  # Helm render, which is why the previous install's encryption secret was
+  # permanently OutOfSync under Argo CD.
+  existingEncryptionKeySecret: n8n-encryption-key
